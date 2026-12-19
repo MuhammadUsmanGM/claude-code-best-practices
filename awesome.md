@@ -23,6 +23,7 @@ and tools that pair well.
 ## Plugins
 
 - [commit-helper](plugins/commit-helper/) — this repo's reference plugin: Conventional Commits skill plus a secret-blocking `PreToolUse` hook.
+- [health-vietnam](https://github.com/healthvietnam/healthvietnam.com) — Clinical/nutrition plugin (`/plugin marketplace add healthvietnam/healthvietnam.com`): 5 `SKILL.md` skills, zero-auth Streamable HTTP MCP (`https://healthvietnam.com/mcp`), and 16 free WHO Asia-Pacific clinical calculators.
 - *Add yours here.* Use the shape: `[name](url) — one-line summary.`
 
 ## Skills
