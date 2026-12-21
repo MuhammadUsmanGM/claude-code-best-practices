@@ -141,12 +141,12 @@ run_one() {
   [ -z "$prompt" ] && { echo "unknown task: $task" >&2; return 1; }
 
   local work="$scratch/cell" start end duration out outcome cost in_tokens out_tokens selected
-  local -a flags=(--bare --tools Read,Edit,Write,Glob,Grep --permission-mode acceptEdits)
+  local -a flags=(--bare --tools "Read,Edit,Write,Glob,Grep" --permission-mode acceptEdits)
   if [[ $plan == 1 ]]; then
-    flags=(--bare --tools Read,Glob,Grep --permission-mode plan)
+    flags=(--bare --tools "Read,Glob,Grep" --permission-mode plan)
   fi
   if [[ $task == T5 ]]; then
-    flags=(--bare --tools Read,Glob,Grep --permission-mode plan)
+    flags=(--bare --tools "Read,Glob,Grep" --permission-mode plan)
   fi
   mkdir "$work" || return 1
   if [[ $task == T0 ]]; then
