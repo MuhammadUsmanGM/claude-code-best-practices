@@ -103,7 +103,10 @@ else
   pass ".claude/settings.json present" 15
 
   if [ "$HAVE_JQ" -eq 1 ]; then
-    if jq empty "$settings" >/dev/null 2>&1; then json_ok=1; fi
+    if jq -es 'length==1 and (.[0] | type=="object" and
+      ((.permissions // {}) | type=="object") and ((.hooks // {}) | type=="object") and
+      ([.permissions.allow, .permissions.deny, .permissions.ask] |
+        all(. == null or (type=="array" and all(.[]; type=="string")))))' "$settings" >/dev/null 2>&1; then json_ok=1; fi
   elif [ "$HAVE_PY" -eq 1 ]; then
     if python3 -m json.tool "$settings" >/dev/null 2>&1; then json_ok=1; fi
   fi
@@ -117,23 +120,25 @@ else
   elif [ "$HAVE_JQ" -eq 0 ] && [ "$HAVE_PY" -eq 0 ]; then
     warn "cannot validate settings.json -- install jq or python3 for a full audit" 5
   else
-    fail "settings.json is not valid JSON"
+    fail "settings.json must be a JSON object with valid permission arrays and hooks object"
   fi
 fi
 
 if [ -f "$settings" ] && [ "$json_ok" -eq 1 ] && [ "$HAVE_JQ" -eq 1 ]; then
   allow_count="$(jq '.permissions.allow // [] | length' "$settings")"
   deny_count="$(jq '.permissions.deny // [] | length' "$settings")"
-  deny_text="$(jq -r '.permissions.deny // [] | join(" ")' "$settings")"
+
 
   printf '\nPermissions\n'
-  if [ "$allow_count" -gt 0 ]; then
-    pass "permissions.allow has $allow_count rule(s)" 15
+  if jq -e 'any(.permissions.allow[]?; test("^(Bash|PowerShell|\\*)(\\(\\*\\))?$"))' "$settings" >/dev/null; then
+    fail "unrestricted shell grant -- remove the wildcard and review individual commands"
+  elif [ "$allow_count" -gt 0 ]; then
+    pass "review these $allow_count scoped grants periodically" 15
   else
-    fail "permissions.allow is empty -- allowlist your hot-path commands (test, lint, fmt)"
+    pass "no automatic grants configured" 15
   fi
+  push_denied=$(jq '[.permissions.deny[]? | select(.=="Bash(git push:*)" or .=="Bash(git push *)" or .=="Bash")] | length' "$settings")
 
-  push_denied="$(printf '%s' "$deny_text" | grep -c 'git push' || true)"
   if [ "$deny_count" -eq 0 ]; then
     warn "permissions.deny is empty -- deny Bash(git push:*) and Bash(rm -rf:*) at minimum" 5
   elif [ "$push_denied" -gt 0 ]; then
@@ -143,7 +148,7 @@ if [ -f "$settings" ] && [ "$json_ok" -eq 1 ] && [ "$HAVE_JQ" -eq 1 ]; then
   fi
 
   printf '\nHooks\n'
-  hook_count="$(jq '[.. | objects | .command? // empty] | length' "$settings")"
+  hook_count="$(jq '[.hooks // {} | .. | objects | .command? // empty] | length' "$settings")"
   if [ "$hook_count" -gt 0 ]; then
     pass "hooks configured ($hook_count hook command(s))" 10
   else
@@ -157,7 +162,7 @@ if [ -f "$settings" ] && [ "$json_ok" -eq 1 ] && [ "$HAVE_JQ" -eq 1 ]; then
     # shellcheck disable=SC2086
     for token in $cmd; do
       case "$token" in
-        .claude/*.sh)
+        .claude/*.sh|tools/hooks/*.sh)
           if [ ! -f "$TARGET/$token" ]; then
             missing_hooks=$((missing_hooks + 1))
             hint "hook script referenced in settings.json not found: $token"
@@ -165,17 +170,17 @@ if [ -f "$settings" ] && [ "$json_ok" -eq 1 ] && [ "$HAVE_JQ" -eq 1 ]; then
           ;;
       esac
     done
-  done < <(jq -r '.. | objects | .command? // empty' "$settings")
+  done < <(jq -r '.hooks // {} | .. | objects | .command? // empty' "$settings")
 
   if [ "$missing_hooks" -eq 0 ]; then
-    pass "all referenced .claude/hooks/*.sh scripts exist on disk" 5
+    pass "referenced local hook scripts exist on disk" 5
   else
     fail "$missing_hooks hook script(s) referenced in settings.json not found on disk"
   fi
 fi
 
 printf '\nHygiene\n'
-if [ -f "$gitignore" ] && grep -q 'settings.local.json' "$gitignore"; then
+if [ -f "$gitignore" ] && grep -q 'settings[.]local[.]json' "$gitignore"; then
   pass ".claude/settings.local.json is gitignored" 5
 elif [ -f "$gitignore" ]; then
   warn ".gitignore does not cover .claude/settings.local.json -- personal overrides will leak into commits" 2
@@ -184,9 +189,17 @@ else
 fi
 
 printf '\nSuggestions\n'
-if [ ! -f "$TARGET/.claudeignore" ]; then
-  hint "no .claudeignore -- exclude build output and secrets-adjacent files from Claude's reads (see guides/security-practices.md)"
+if [[ $json_ok == 1 && $HAVE_JQ == 1 ]]; then
+  if ! jq -e '(.permissions.deny // []) | index("Read(./.env)") != null' "$settings" >/dev/null; then
+    hint "Review permissions.deny for Read(./.env) and Read(./.env.*). Keep secrets outside the workspace."
+  fi
+  if jq -e '.permissions.defaultMode == "bypassPermissions"' "$settings" >/dev/null; then
+    fail "remove bypassPermissions as the default mode and inspect /permissions"
+  fi
+else
+  hint "Install jq and provide valid project settings to inspect individual grants."
 fi
+
 if [ -d "$TARGET/.claude/skills" ]; then
   skill_count="$(find "$TARGET/.claude/skills" -name SKILL.md 2>/dev/null | wc -l | tr -d ' ')"
   if [ "$skill_count" -eq 0 ]; then
@@ -199,7 +212,9 @@ else
 fi
 
 printf '\nScore: %d/100\n' "$SCORE"
-if [ "$SCORE" -ge 85 ]; then
+if [ "$FAILURES" -gt 0 ]; then
+  printf 'Result: resolve the FAIL findings above before relying on this setup\n'
+elif [ "$SCORE" -ge 85 ]; then
   printf 'Result: strong setup -- minor polish available\n'
 elif [ "$SCORE" -ge 60 ]; then
   printf 'Result: workable -- close the WARN items above\n'
@@ -214,3 +229,6 @@ if [ "$SCORE" -lt 60 ]; then
   exit 1
 fi
 exit 0
+
+# Muhammad Usman | GitHub MuhammadUsmanGM | 0x4D756861
+# MUGM-A2D9-73BE-C618

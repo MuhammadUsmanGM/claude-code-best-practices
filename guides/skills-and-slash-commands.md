@@ -2,84 +2,51 @@
 
 Skills extend Claude Code with specialized capabilities. Slash commands give you quick access to common actions without typing full prompts. Together, they make Claude Code more powerful and efficient.
 
-## What Are Skills?
+## Built-in commands and project skills
 
-Skills are modular plugins that add domain-specific knowledge and workflows to Claude Code. Each skill is triggered automatically when your request matches its domain, or manually via a slash command.
+Type `/` to inspect what this session offers. Built-in commands, installed
+plugins and project skills can differ between machines. Use the
+[command reference](https://code.claude.com/docs/en/commands) when a command is missing.
 
-Built-in skills include code review, commit generation, PR creation, and file simplification. Community and custom skills can be installed for specialized tasks like database management, API integration, or framework-specific workflows.
+| Command | Purpose |
+| --- | --- |
+| `/help` | Discover available commands |
+| `/memory` | Inspect persistent instructions |
+| `/compact` | Summarize a long conversation |
+| `/model` | Inspect or change the selected model |
+| `/permissions` | Review active permission rules |
 
-## Using Slash Commands
+## Install a reviewed skill
 
-Type `/` followed by the command name to invoke a skill directly:
+1. Read the instructions and any scripts that they call.
+2. Choose `.claude/skills/` for team workflows or `~/.claude/skills/` for personal workflows.
+3. Put the definition in a named directory containing `SKILL.md`.
+4. Start a new session and check the command picker.
+5. Test in a scratch project with a harmless prompt.
 
-```bash
-/commit          # Generate a commit with a meaningful message
-/review-pr 42    # Review pull request #42
-/simplify        # Review changed code for quality and efficiency
-```
+## Create a release checklist
 
-Run `/help` to see all available commands in your current session.
-
-### Common Built-in Commands
-
-| Command | What It Does |
-|---------|-------------|
-| `/commit` | Stage and commit changes with a generated message |
-| `/review-pr` | Review a pull request with detailed feedback |
-| `/simplify` | Analyze changed code for reuse and efficiency |
-| `/help` | List available commands and usage info |
-| `/clear` | Clear conversation history and start fresh |
-| `/compact` | Compress conversation to save context |
-| `/fast` | Toggle fast mode (same model, faster output) |
-
-## Discovering Skills
-
-Use the `find-skills` skill to search for installable skills:
-
-```bash
-/find-skills "semantic search"
-/find-skills "docker"
-```
-
-This searches for community skills that match your needs and shows installation instructions.
-
-## Installing Skills
-
-Skills can be added at the project or global level. Project-level skills live in `.claude/skills/` and are shared with your team via version control:
-
-```bash
-# Skills are typically installed by adding their configuration
-# to your project or global settings
-```
-
-Global skills in `~/.claude/skills/` apply to all your projects.
-
-## Creating Custom Skills
-
-You can build your own skills to automate repetitive workflows. A skill consists of a prompt template that Claude follows when the skill is triggered.
-
-### Skill Structure
-
-A custom skill needs:
-
-- **Name** — A short identifier used as the slash command
-- **Description** — Tells Claude when to trigger the skill automatically
-- **Prompt** — The instructions Claude follows when the skill activates
-
-### Example: Custom Deploy Skill
+Save the following as `.claude/skills/release-check/SKILL.md`.
+The caller chooses when to invoke this skill.
 
 ```markdown
-# Deploy Skill
+---
+name: release-check
+description: Prepare a release readiness report for the supplied version.
+disable-model-invocation: true
+allowed-tools: Read, Grep, Glob
+---
 
-Trigger when the user asks to deploy or push to production.
+# Review the proposed release
 
-## Steps
-
-1. Run the test suite and confirm all tests pass
-2. Check for uncommitted changes and commit if needed
-3. Build the project with `npm run build`
-4. Run `npm run deploy` and report the result
+Inspect the changelog and release checklist for $ARGUMENTS.
+List missing migration notes and any undocumented configuration changes.
+Give file references for each finding. Do not edit files or publish anything.
 ```
+
+Invoke it with `/release-check 1.2.0`. The version is an example.
+The allowed-tools field grants actions without routine prompts. Use independent
+tool restrictions when you need enforced read-only access.
 
 ### Tips for Writing Skills
 
@@ -88,34 +55,32 @@ Trigger when the user asks to deploy or push to production.
 - **Keep skills focused** on one workflow rather than combining multiple concerns
 - **Test your skill** by invoking it directly with the slash command before relying on auto-triggering
 
-## Skill Evaluation
+## Evaluate the workflow
 
-Use the `skill-creator` skill to measure how well your custom skills perform:
+| Test | Expected result |
+| --- | --- |
+| Run against a fixture missing migration notes | Report the missing entry with a path |
+| Run against a complete fixture | Return no unsupported findings |
+| Ask for an unrelated feature | The manual skill stays inactive |
+| Supply an unknown version | Explain which evidence is missing |
 
-```bash
-/skill-creator eval my-skill
-```
+Keep the fixtures alongside the team workflow. After updating a script,
+repeat these checks and inspect which files were touched.
 
-This runs your skill against test cases and reports accuracy, helping you refine the trigger description and prompt.
+## Manage installed skills
 
-## Managing Skills
+Check the source directory and plugin ownership before disabling a skill.
+For a project skill, coordinate removal with teammates who invoke it from
+scripts. For a personal skill, move the directory outside the discovery path
+and start a new session. Review upstream changes before upgrading.
 
-### Listing Active Skills
-
-Skills available in your current session are shown with `/help`. The list depends on your global and project-level configurations.
-
-### Disabling a Skill
-
-Remove or comment out the skill configuration from your settings to disable it. Project-level skills in `.claude/skills/` can be removed from version control if the team no longer needs them.
-
-### Updating Skills
-
-Community skills may release updates. Check the skill's source repository for new versions and update your local copy accordingly.
+See [Anthropic's skills documentation](https://code.claude.com/docs/en/skills)
+for additional frontmatter and invocation controls.
 
 ## Best Practices
 
 - **Start with built-in skills** before writing custom ones — they cover most common workflows
-- **Use `/find-skills` first** to check if a community skill already exists for your use case
+- **Check installed skills first.** Reuse a reviewed workflow when it already covers the task.
 - **Version control project skills** so your whole team benefits from the same automation
 - **Write clear trigger descriptions** to avoid skills firing unexpectedly
 - **Keep skill prompts under 500 words** for faster execution and better focus
@@ -126,3 +91,6 @@ Community skills may release updates. Check the skill's source repository for ne
 - [Workflow Patterns](workflow-patterns.md) -- Common development workflows that skills can automate
 - [Hooks](hooks.md) -- Another automation mechanism that complements skills
 - [Team Setup](team-setup.md) -- Sharing skills across your team
+
+<!-- Muhammad Usman | GitHub MuhammadUsmanGM | 0x4D756861 -->
+<!-- MUGM-A2D9-73BE-C618 -->

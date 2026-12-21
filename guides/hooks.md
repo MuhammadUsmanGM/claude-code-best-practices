@@ -2,247 +2,110 @@
 
 Hooks let you run shell commands automatically when Claude Code performs certain actions. They are useful for enforcing code quality, triggering builds, sending notifications, and integrating with your existing development workflow.
 
-## What Are Hooks?
+## How a command hook works
 
-A hook is a shell command that executes in response to a Claude Code event. For example, you can run a linter every time Claude edits a file, or send a notification when a task completes. Hooks run synchronously — Claude Code waits for them to finish before continuing.
+Choose an event, narrow it with a matcher and provide a list of handlers.
+A command handler receives a JSON event on standard input. The event determines
+which fields and decisions are available. Check the [hook reference](https://code.claude.com/docs/en/hooks)
+when moving a script between events.
 
-Hooks provide feedback directly to Claude. If a hook exits with a non-zero status, Claude sees the failure and can adjust its approach.
+| Event | Example use | Important limit |
+| --- | --- | --- |
+| `PreToolUse` | Inspect proposed Edit content | A decision can block the call |
+| `PostToolUse` | Format the written file | The edit already happened |
+| `UserPromptSubmit` | Check a submitted prompt | Avoid logging raw prompts |
+| `Notification` | Signal that attention is needed | The event may include sensitive text |
+| `Stop` | Report verification status | Guard against repeated continuation |
 
-## Configuring Hooks
+## Configure project settings
 
-Hooks are defined in `.claude/settings.json` (project-level) or `~/.claude/settings.json` (global):
+Review hook scripts before trusting a workspace. Copy the scripts from
+[the hook directory](../tools/hooks/README.md) into `.claude/hooks/` and
+merge these entries into `.claude/settings.json`.
 
 ```json
 {
   "hooks": {
-    "PostToolUse": [
+    "PreToolUse": [
       {
-        "matcher": "Edit|Write",
-        "command": "eslint --fix \"$CLAUDE_FILE_PATH\"",
-        "description": "Auto-fix lint issues after file edits"
+        "matcher": "Write|Edit",
+        "hooks": [
+          {"type": "command", "command": "bash .claude/hooks/block-secrets.sh"}
+        ]
       }
     ],
-    "Notification": [
+    "PostToolUse": [
       {
-        "matcher": "",
-        "command": "notify-send 'Claude Code' \"$CLAUDE_NOTIFICATION\"",
-        "description": "Desktop notification on completion"
+        "matcher": "Write|Edit",
+        "hooks": [
+          {"type": "command", "command": "bash .claude/hooks/format-on-write.sh"}
+        ]
       }
     ]
   }
 }
 ```
 
-Each hook specifies:
+These relative paths assume the project root is the working directory.
+Inspect `/hooks` in the project and test with a disposable file. Check for
+duplicate handlers in user, plugin and project settings.
 
-- **matcher** — A regex pattern to filter which tools or events trigger the hook. An empty string matches everything.
-- **command** — The shell command to execute. Environment variables provide context about the event.
-- **description** — A human-readable explanation shown in logs.
+## Read the event
 
-## Hook Events
-
-### PreToolUse
-
-Runs before a tool executes. The hook can block the tool by exiting with a non-zero status. Useful for validation and safety checks.
-
-Available variables: `CLAUDE_TOOL_NAME`, `CLAUDE_FILE_PATH` (for file operations), `CLAUDE_COMMAND` (for Bash).
-
-### PostToolUse
-
-Runs after a tool completes successfully. Common uses include formatting, linting, and logging.
-
-Available variables: same as PreToolUse, plus `CLAUDE_TOOL_RESULT` with the tool output.
-
-### Notification
-
-Runs when Claude Code sends a notification, such as when it finishes a task and is waiting for input.
-
-Available variables: `CLAUDE_NOTIFICATION` with the notification message.
-
-### PreUserPromptSubmit
-
-Runs before a user prompt is processed. Can be used to inject context or validate prompts.
-
-## Example Hooks
-
-### Auto-format on Save
-
-Run Prettier after every file edit:
+A Write contains the proposed file content. An Edit contains the replacement
+string. A check that reads only one field misses the other operation.
 
 ```json
 {
-  "matcher": "Edit|Write",
-  "command": "prettier --write \"$CLAUDE_FILE_PATH\" 2>/dev/null || true",
-  "description": "Format files after editing"
+  "tool_name": "Edit",
+  "tool_input": {
+    "file_path": "src/answer.ts",
+    "old_string": "return 41",
+    "new_string": "return 42"
+  }
 }
 ```
 
-### Lint Check Before Commit
-
-Validate changes before Claude runs git commit:
-
-```json
-{
-  "matcher": "Bash",
-  "command": "if echo \"$CLAUDE_COMMAND\" | grep -q 'git commit'; then npm run lint; fi",
-  "description": "Run linter before git commits"
-}
-```
-
-### Sound Notification on Completion
-
-Play a sound when Claude finishes and is waiting:
-
-```json
-{
-  "matcher": "",
-  "command": "powershell -c '[console]::beep(600,300)'",
-  "description": "Beep when Claude needs attention"
-}
-```
-
-### Log All Tool Usage
-
-Keep an audit trail of what Claude does:
-
-```json
-{
-  "matcher": "",
-  "command": "echo \"$(date): $CLAUDE_TOOL_NAME\" >> ~/.claude/tool-log.txt",
-  "description": "Log tool usage to file"
-}
-```
-
-## Writing Hook Scripts
-
-For complex logic, put your hook in a script file rather than inlining it:
-
-```json
-{
-  "matcher": "Edit|Write",
-  "command": "bash .claude/hooks/post-edit.sh",
-  "description": "Run post-edit checks"
-}
-```
-
-In `.claude/hooks/post-edit.sh`:
+Read the payload once and quote paths passed to external processes.
+For a related-test hook, use a project-local runner after reviewing the suite.
 
 ```bash
-#!/bin/bash
-FILE="$CLAUDE_FILE_PATH"
-EXT="${FILE##*.}"
-
-case "$EXT" in
-  ts|tsx) npx eslint --fix "$FILE" ;;
-  py)     ruff check --fix "$FILE" ;;
-  rs)     rustfmt "$FILE" ;;
-esac
-```
-
-## More Hook Recipes
-
-### Auto-Run Tests After Source File Edits
-
-Run the related test file whenever Claude edits a source file:
-
-```json
-{
-  "matcher": "Edit|Write",
-  "command": "bash .claude/hooks/auto-test.sh \"$CLAUDE_FILE_PATH\"",
-  "description": "Run related tests after file edits"
-}
-```
-
-```bash
-#!/bin/bash
+#!/usr/bin/env bash
 # .claude/hooks/auto-test.sh
-FILE="$1"
+set -euo pipefail
+FILE=$(jq -er '.tool_input.file_path')
 # Skip if editing a test file itself
-echo "$FILE" | grep -qE '\.(test|spec)\.' && exit 0
+[[ $FILE =~ \.(test|spec)\. ]] && exit 0
 # Skip non-source files
-echo "$FILE" | grep -qE '\.(ts|tsx|js|jsx)$' || exit 0
+[[ $FILE =~ \.(ts|tsx|js|jsx)$ ]] || exit 0
 # Derive test path and run if it exists
-TEST=$(echo "$FILE" | sed 's/\.tsx\?$/.test&/')
-[ -f "$TEST" ] && npx jest "$TEST" --no-coverage 2>&1 | tail -10
-exit 0
+TEST="${FILE%.*}.test.${FILE##*.}"
+if [[ -f $TEST ]]; then
+  ./node_modules/.bin/jest --runTestsByPath "$TEST" --no-coverage
+fi
 ```
 
-### Type Check After TypeScript Edits
+## Test the behavior
 
-```json
-{
-  "matcher": "Edit|Write",
-  "command": "if echo \"$CLAUDE_FILE_PATH\" | grep -qE '\\.tsx?$'; then npx tsc --noEmit 2>&1 | head -20; fi",
-  "description": "Type check after TypeScript edits"
-}
-```
+1. Run a safe Write event through the script. Expect exit zero.
+2. Repeat with a fake sensitive path. Expect exit two for the preflight guard.
+3. Try an Edit containing a dummy key in `new_string`.
+4. Exercise a large payload and a filename containing spaces.
+5. Verify the script never prints the matched value.
+6. Confirm a formatter failure is visible and the edit remains on disk.
 
-### Python Lint and Format Pipeline
+## Diagnose an unexpected result
 
-```json
-{
-  "matcher": "Edit|Write",
-  "command": "if echo \"$CLAUDE_FILE_PATH\" | grep -q '\\.py$'; then ruff format \"$CLAUDE_FILE_PATH\" && ruff check --fix \"$CLAUDE_FILE_PATH\"; fi",
-  "description": "Format and lint Python files after edits"
-}
-```
+A blocking `PreToolUse` command should exit 2 with a short explanation on
+stderr. A generic failure such as exit 1 can leave the tool free to proceed.
+Check the event-specific contract before depending on a hook as a safeguard.
 
-### Go Vet and Format
+Keep secrets out of the workspace. A write hook cannot prevent exposure
+through a shell command, existing file, log or external service. Use independent
+checks in CI and restrict access at the environment level.
 
-```json
-{
-  "matcher": "Edit|Write",
-  "command": "if echo \"$CLAUDE_FILE_PATH\" | grep -q '\\.go$'; then gofmt -w \"$CLAUDE_FILE_PATH\" && go vet ./... 2>&1 | head -10; fi",
-  "description": "Format and vet Go files after edits"
-}
-```
-
-### Slack Notification on Task Completion
-
-Send a Slack message when Claude finishes a task:
-
-```json
-{
-  "matcher": "",
-  "command": "curl -s -X POST -H 'Content-Type: application/json' -d '{\"text\":\"Claude Code: '\"$CLAUDE_NOTIFICATION\"'\"}' \"$SLACK_WEBHOOK_URL\" > /dev/null",
-  "description": "Send Slack notification on completion"
-}
-```
-
-Set `SLACK_WEBHOOK_URL` in your environment or `.env` file.
-
-### Block File Edits Outside Project
-
-Prevent Claude from editing files outside the project root:
-
-```json
-{
-  "matcher": "Edit|Write",
-  "command": "echo \"$CLAUDE_FILE_PATH\" | grep -q '^/' && ! echo \"$CLAUDE_FILE_PATH\" | grep -q \"$(pwd)\" && echo 'BLOCKED: edit outside project root' >&2 && exit 1 || true",
-  "description": "Block edits outside project directory"
-}
-```
-
-### Migration Safety Check
-
-Prevent Claude from running database migrations without confirmation:
-
-```json
-{
-  "matcher": "Bash",
-  "command": "if echo \"$CLAUDE_COMMAND\" | grep -qE 'migrate|migration'; then echo 'WARNING: Migration detected. Verify the migration file before proceeding.' >&2; fi",
-  "description": "Warn on database migration commands"
-}
-```
-
-## Tips and Caveats
-
-- **Keep hooks fast.** Claude waits for hooks to complete. Long-running hooks slow down the entire workflow.
-- **Handle errors gracefully.** Use `|| true` if a hook failure should not block Claude.
-- **Test hooks manually.** Run the command with sample environment variables before adding it to settings.
-- **Use project-level hooks** for team-specific workflows and global hooks for personal preferences.
-- **Hooks see the same environment** as Claude Code, including your PATH and installed tools.
-- **PreToolUse hooks can block actions.** A non-zero exit prevents the tool from running. Use this carefully.
+For completion notifications, prefer a local static message. If the project
+needs audit logs, retain only approved fields and define a deletion policy.
 
 ## See Also
 
@@ -253,3 +116,6 @@ Prevent Claude from running database migrations without confirmation:
 - [Hook Script Examples](../examples/hook-scripts.md) -- Ready-to-use hook configurations
 - [Security Practices](security-practices.md) -- Security-focused hooks
 - [Auto Mode](auto-mode.md) -- Deterministic hook guards alongside the safety classifier
+
+<!-- Muhammad Usman | GitHub MuhammadUsmanGM | 0x4D756861 -->
+<!-- MUGM-A2D9-73BE-C618 -->

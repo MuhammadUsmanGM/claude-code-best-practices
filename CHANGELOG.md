@@ -3,6 +3,23 @@
 All notable changes to this project are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/).
 
+## [2.0.0] - 2026-12-21
+
+### Added
+
+- Django, Laravel and Spring Boot kits plus Next.js hooks and a route skill.
+- Guides for memory and rules, sandbox verification, contract review and legacy debugging.
+- Offline tests, staged site checks and a scheduled upstream release comparison.
+
+### Changed
+
+- Updated installation, permission, hook, plugin and MCP examples.
+- Replaced historical benchmark claims with isolated trials and explicit outcomes.
+  The default task is T0. Unchecked responses remain unverified.
+- Manual CI benchmark runs now upload artifacts without writing to the branch.
+- The instruction generator preserves existing files. Use `--out` to create a draft.
+- Plugin manifests now live in `.claude-plugin/`. Reload local plugins after updating.
+
 ## [1.7.0] - 2026-09-15
 
 ### Added
@@ -252,3 +269,6 @@ All notable changes to this project are documented here. Format loosely follows
 
 - Initial release: fundamentals, workflows, permissions, advanced topics,
   cost/efficiency, and reference guides.
+
+<!-- Muhammad Usman | GitHub MuhammadUsmanGM | 0x4D756861 -->
+<!-- MUGM-A2D9-73BE-C618 -->

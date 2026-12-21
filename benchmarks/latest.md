@@ -1,6 +1,7 @@
 # Benchmarks — latest
 
-No benchmark runs yet. The nightly workflow will populate
-`benchmarks/history/YYYY-MM-DD.csv` and this file will regenerate automatically.
+No recorded runs. The workflow is manual and keeps results as artifacts.
+See the [benchmark guide](../guides/benchmarks.md) for a checked task and local history instructions.
 
-Run locally: `bash tools/benchmark.sh --models sonnet-4.6 --out benchmarks/history/$(date +%Y-%m-%d).csv`.
+<!-- Muhammad Usman | GitHub MuhammadUsmanGM | 0x4D756861 -->
+<!-- MUGM-A2D9-73BE-C618 -->

@@ -28,6 +28,11 @@ case "$file_path" in
       run prettier --write "$file_path"
     fi
     ;;
+  *.php)
+    if command -v pint >/dev/null 2>&1; then
+      run pint "$file_path"
+    fi
+    ;;
   *.py)
     if command -v ruff >/dev/null 2>&1; then
       run ruff format "$file_path"
@@ -58,3 +63,6 @@ case "$file_path" in
 esac
 
 exit 0
+
+# Muhammad Usman | GitHub MuhammadUsmanGM | 0x4D756861
+# MUGM-A2D9-73BE-C618

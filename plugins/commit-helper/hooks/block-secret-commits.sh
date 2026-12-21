@@ -16,7 +16,7 @@ if ! command -v git >/dev/null 2>&1; then
   exit 0
 fi
 
-staged="$(git diff --cached --name-only 2>/dev/null || true)"
+staged="$(git diff --cached --diff-filter=ACMRT --name-only 2>/dev/null || true)"
 [ -z "$staged" ] && exit 0
 
 violations=()
@@ -24,17 +24,17 @@ violations=()
 # 1. Known-sensitive filenames.
 while IFS= read -r f; do
   case "$f" in
-    *.env|*.env.*|*.pem|*.key|id_rsa|id_ed25519|*credentials*.json|*service-account*.json)
+    *.env|*.env.*|*.pem|*.key|*/id_rsa|*/id_ed25519|id_rsa|id_ed25519|*credentials*.json|*service-account*.json)
       violations+=("sensitive filename: $f")
       ;;
   esac
 done <<< "$staged"
 
 # 2. Content patterns in the staged diff.
-diff_content="$(git diff --cached -U0 2>/dev/null || true)"
+diff_content="$(git diff --cached -U0 2>/dev/null | grep '^+' || true)"
 check_pattern() {
   local pattern="$1" label="$2"
-  if printf '%s' "$diff_content" | grep -Eq -- "$pattern"; then
+  if grep -Eq -- "$pattern" <<< "$diff_content"; then
     violations+=("$label")
   fi
 }
@@ -57,3 +57,6 @@ if [ ${#violations[@]} -gt 0 ]; then
 fi
 
 exit 0
+
+# Muhammad Usman | GitHub MuhammadUsmanGM | 0x4D756861
+# MUGM-A2D9-73BE-C618

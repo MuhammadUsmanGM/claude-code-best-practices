@@ -3,7 +3,7 @@ site_description: A comprehensive guide to getting the most out of Claude Code â
 site_url: https://MuhammadUsmanGM.github.io/claude-code-best-practices/
 repo_url: https://github.com/MuhammadUsmanGM/claude-code-best-practices
 repo_name: MuhammadUsmanGM/claude-code-best-practices
-edit_uri: edit/main/
+edit_uri: ""
 
 docs_dir: docs
 site_dir: site
@@ -24,19 +24,18 @@ theme:
     - search.share
     - content.code.copy
     - content.code.annotate
-    - content.action.edit
   palette:
     - media: "(prefers-color-scheme: light)"
       scheme: default
-      primary: indigo
-      accent: indigo
+      primary: blue grey
+      accent: teal
       toggle:
         icon: material/brightness-7
         name: Switch to dark mode
     - media: "(prefers-color-scheme: dark)"
       scheme: slate
-      primary: indigo
-      accent: indigo
+      primary: blue grey
+      accent: teal
       toggle:
         icon: material/brightness-4
         name: Switch to light mode
@@ -82,8 +81,12 @@ nav:
   - Fundamentals:
       - Getting Started: guides/getting-started.md
       - CLAUDE.md Guide: guides/claude-md-guide.md
+      - Memory and Rules: guides/memory-and-rules.md
       - Prompt Tips: guides/prompt-tips.md
   - Workflows & Permissions:
+      - Legacy Debugging: guides/legacy-debugging.md
+      - Automated Review: guides/automated-review.md
+      - Goal Mode: guides/goal-mode.md
       - Workflow Patterns: guides/workflow-patterns.md
       - Permission Modes: guides/permission-modes.md
       - Auto Mode: guides/auto-mode.md
@@ -96,11 +99,15 @@ nav:
       - Context Management: guides/context-management.md
       - MCP Servers: guides/mcp-servers.md
       - Hooks: guides/hooks.md
+      - Agent View: guides/agent-view.md
       - Multi-Agent: guides/multi-agent.md
       - IDE Integration: guides/ide-integration.md
       - CI & Automation: guides/ci-and-automation.md
+  - Security:
+      - Sandboxing: guides/sandboxing.md
       - Security Practices: guides/security-practices.md
       - Security Playbook: guides/security-playbook.md
+  - Teams and architecture:
       - Team Setup: guides/team-setup.md
       - Building Custom MCP Servers: guides/building-custom-mcp-servers.md
       - Advanced Architecture: guides/advanced-architecture.md
@@ -124,8 +131,13 @@ nav:
       - Next.js: starters/nextjs/CLAUDE.md
       - Python: starters/python/CLAUDE.md
       - Go: starters/go/CLAUDE.md
+      - Django: starters/django/CLAUDE.md
+      - Laravel: starters/laravel/CLAUDE.md
+      - Spring Boot: starters/spring-boot/CLAUDE.md
       - Rust: starters/rust/CLAUDE.md
   - Examples:
+      - Payments Rule: examples/payments-rule.md
+      - Contract Reviewer: examples/contract-reviewer.md
       - Skills: examples/skills/index.md
       - Hook Scripts: examples/hook-scripts.md
       - MCP Configs: examples/mcp-configs.md
@@ -149,16 +161,18 @@ nav:
       - Quickstart Prompt: tools/quickstart-prompt.md
       - Setup Auditor: tools/audit-claude-setup.md
       - Hook Recipes: tools/hooks/index.md
-  - Benchmarks:
-      - Summary: guides/benchmarks.md
       - Latest Run: benchmarks/latest.md
   - Plugins:
+      - claude-md-checker: plugins/claude-md-checker/index.md
       - commit-helper: plugins/commit-helper/index.md
       - commit-helper Skill: plugins/commit-helper/skills/conventional-commit/SKILL.md
   - Community: awesome.md
   - Project Config: CLAUDE.md
   - Internal Config:
-      - GitHub Workflows: github_internal/workflows/index.md
       - Claude Config: claude_internal/index.md
+      - Lint Docs: claude_internal/skills/lint-docs/SKILL.md
   - Contributing: CONTRIBUTING.md
   - Changelog: CHANGELOG.md
+
+# Muhammad Usman | GitHub MuhammadUsmanGM | 0x4D756861
+# MUGM-A2D9-73BE-C618

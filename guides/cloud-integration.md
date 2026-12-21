@@ -219,7 +219,7 @@ Cloud operations can incur real costs. Use these patterns to stay safe:
 - **Always ask for plans first.** "Show me the terraform plan" before "apply it."
 - **Request cost estimates.** "How much will this RDS instance cost per month in us-east-1?"
 - **Use dry-run flags.** `--dry-run` for kubectl, `plan` for Terraform, `--dryrun` for AWS CLI.
-- **Restrict Claude's tools.** Use `--allowedTools` to limit Claude to read-only operations when exploring infrastructure.
+- **Restrict available tools.** Use `--tools "Read,Glob,Grep"` and a scoped cloud identity. Keep deployment credentials separate.
 - **Never give Claude production credentials interactively.** Use environment variables and scoped IAM roles.
 
 ## See Also
@@ -228,3 +228,6 @@ Cloud operations can incur real costs. Use these patterns to stay safe:
 - [Security Practices](security-practices.md) -- Managing credentials and access safely
 - [CLAUDE.md Guide](claude-md-guide.md) -- Documenting your infrastructure context
 - [Workflow Patterns](workflow-patterns.md) -- General workflow patterns that apply to cloud work
+
+<!-- Muhammad Usman | GitHub MuhammadUsmanGM | 0x4D756861 -->
+<!-- MUGM-A2D9-73BE-C618 -->

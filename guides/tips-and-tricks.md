@@ -7,7 +7,7 @@ A collection of keyboard shortcuts, slash commands, CLI features, and workflow t
 | Shortcut | Action |
 |----------|--------|
 | **Escape** | Interrupt Claude mid-response (useful if it goes off track) |
-| **Shift+Tab** | Insert a newline in your prompt (for multi-line input) |
+| **Shift+Tab** | Cycle available permission modes |
 | **Up Arrow** | Cycle through previous prompts |
 | **Ctrl+C** | Cancel current input or interrupt response |
 | **Ctrl+L** | Clear the terminal display |
@@ -29,9 +29,9 @@ Slash commands are typed directly into the prompt input:
 - `/model` — Switch the active model mid-session
 
 ```
-/model claude-haiku-4-5-20251001    # Fast, cheap — good for simple tasks
-/model claude-sonnet-4-6            # Balanced — default for most work
-/model claude-opus-4-7              # Most capable — for complex tasks
+/model haiku    # Fast, cheap — good for simple tasks
+/model sonnet            # Balanced — default for most work
+/model opus              # Most capable — for complex tasks
 ```
 
 ### Other Commands
@@ -83,37 +83,36 @@ git log --oneline -20 | claude -p "summarize recent changes"
 ```bash
 claude                          # Interactive mode (default)
 claude -p "prompt"              # One-shot prompt, exit after response
-claude --model claude-opus-4-7  # Start with a specific model
+claude --model opus  # Start with a specific model
 claude --verbose                # Show additional debug output
-claude --allowedTools "Edit,Read,Bash"  # Restrict available tools
+claude --tools "Edit,Read,Bash"  # Restrict available tools
 ```
 
 ### Session and Context
 
 ```bash
-claude --resume                 # Resume the most recent conversation
+claude --resume                 # Select a previous conversation
 claude --resume <session-id>    # Resume a specific conversation
-claude --continue               # Continue the last conversation (alias for resume)
+claude --continue               # Continue the last conversation
 claude -p "prompt" --output-format json   # Structured JSON output for scripting
-claude -p "prompt" --output-format stream-json  # Streaming JSON for real-time parsing
+claude -p "prompt" --verbose --output-format stream-json  # Streaming JSON for real-time parsing
 ```
 
 ### Safety and Limits
 
 ```bash
-claude --max-turns 10           # Limit agentic loop iterations
-claude --permission-mode plan   # Start in plan mode (read-only until approved)
-claude --dangerously-skip-permissions  # Skip all permission prompts (CI only)
-claude --no-mcp                 # Disable all MCP servers for this session
+claude -p "Summarize this project" --max-turns 10
+claude --permission-mode plan
+claude -p "Summarize the supplied text" --tools "" < notes.txt
 ```
 
 ### Debugging and Diagnostics
 
 ```bash
-claude --mcp-debug              # Verbose MCP protocol logging
+claude --debug "mcp"              # Verbose MCP protocol logging
 claude --verbose                # Extra debug output for all operations
-claude config list              # Show all current configuration values
-claude config set vim_mode true # Set a config value
+claude doctor                   # Check installation health
+claude                          # Use /config inside the session
 ```
 
 ### System Prompts and Context
@@ -129,7 +128,7 @@ If you prefer vim keybindings, Claude Code supports vim mode for input editing:
 
 ```bash
 # Enable vim mode
-claude config set vim_mode true
+claude                          # Use /config inside the session
 ```
 
 With vim mode enabled:
@@ -139,46 +138,14 @@ With vim mode enabled:
 
 ## Multi-line Input
 
-For complex prompts, use Shift+Tab to add newlines:
-
-```
-Fix the following issues:          [Shift+Tab]
-1. The login form doesn't validate  [Shift+Tab]
-2. The error message is wrong       [Shift+Tab]
-3. The redirect URL is hardcoded    [Enter to send]
-```
-
-Alternatively, write your prompt in a file and pipe it:
+Use a pasted block or a file for longer requests. Review its contents first.
 
 ```bash
 claude -p "$(cat my-prompt.txt)"
 ```
 
-## More Keyboard Shortcuts
-
-| Shortcut | Action |
-|----------|--------|
-| **Tab** | Accept Claude's suggestion or autocomplete |
-| **Ctrl+D** | Exit Claude Code (same as typing `/exit`) |
-| **Ctrl+Z** | Undo the last file edit Claude made |
-| **Ctrl+R** | Search through prompt history |
-
-### macOS-Specific
-
-| Shortcut | Action |
-|----------|--------|
-| **Cmd+K** | Clear terminal (alternative to Ctrl+L) |
-
-### Customizing Keybindings
-
-You can customize key bindings in `~/.claude/keybindings.json`:
-
-```json
-{
-  "submit": "enter",
-  "newline": "shift+enter"
-}
-```
+For terminal-specific shortcuts, consult [interactive mode](https://code.claude.com/docs/en/interactive-mode).
+Use the built-in help to confirm which bindings your terminal supports.
 
 ## Useful Workflow Patterns
 
@@ -210,3 +177,6 @@ If Claude starts implementing the wrong approach, hit Escape and clarify:
 - [Git Workflow](git-workflow.md) — Git-specific commands and patterns
 - [Troubleshooting](troubleshooting.md) — fixes for common issues
 - [Skills and Slash Commands](skills-and-slash-commands.md) — Discovering, installing, and creating skills
+
+<!-- Muhammad Usman | GitHub MuhammadUsmanGM | 0x4D756861 -->
+<!-- MUGM-A2D9-73BE-C618 -->

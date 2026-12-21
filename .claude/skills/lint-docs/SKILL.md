@@ -6,7 +6,7 @@ allowed-tools: Bash(shellcheck:*), Bash(markdownlint:*), Bash(bash tools/lint-cl
 
 # Lint Docs
 
-Run the same three checks CI runs and report pass/fail per check.
+Run the local checks CI runs and report pass/fail per check.
 
 ## Steps
 
@@ -18,7 +18,8 @@ Run the same three checks CI runs and report pass/fail per check.
    `CHANGELOG.md`, and everything under `guides/`, `examples/`, `plugins/`,
    `tools/hooks/`. Use `.markdownlint.json` at repo root.
 3. **lint-claude-md** — run `bash tools/lint-claude-md.sh` against every
-   `examples/claude-md-*.md` template and the repo's own `CLAUDE.md`.
+   `examples/claude-md-*.md` template and the root and starter `CLAUDE.md` files.
+4. Run `bash tools/test.sh` and `python tools/validate.py` to check tool behavior and site staging.
 
 ## Output
 
@@ -35,3 +36,6 @@ stop. Do not try to auto-fix unless the user asks.
 - If `shellcheck` or `markdownlint` isn't installed, say so and skip that
   check — don't silently pass.
 - Do not modify files. This skill is diagnostic only.
+
+<!-- Muhammad Usman | GitHub MuhammadUsmanGM | 0x4D756861 -->
+<!-- MUGM-A2D9-73BE-C618 -->

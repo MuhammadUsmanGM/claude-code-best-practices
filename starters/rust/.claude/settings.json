@@ -5,7 +5,10 @@
       {
         "matcher": "Write|Edit",
         "hooks": [
-          { "type": "command", "command": "bash .claude/hooks/block-secrets.sh" }
+          {
+            "type": "command",
+            "command": "bash .claude/hooks/block-secrets.sh"
+          }
         ]
       }
     ],
@@ -13,7 +16,10 @@
       {
         "matcher": "Write|Edit",
         "hooks": [
-          { "type": "command", "command": "bash .claude/hooks/format-on-write.sh" }
+          {
+            "type": "command",
+            "command": "bash .claude/hooks/format-on-write.sh"
+          }
         ]
       }
     ]
@@ -31,9 +37,6 @@
       "Bash(git status:*)",
       "Bash(git diff:*)",
       "Bash(git log:*)",
-      "Bash(git branch:*)",
-      "Bash(git add:*)",
-      "Bash(git commit:*)",
       "Read",
       "Glob",
       "Grep",
@@ -44,7 +47,14 @@
       "Bash(git push:*)",
       "Bash(rm -rf:*)",
       "Bash(cargo install:*)",
-      "Bash(cargo publish:*)"
+      "Bash(cargo publish:*)",
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(./secrets/**)",
+      "Read(./credentials/**)",
+      "Edit(./.env)",
+      "Edit(./.env.*)",
+      "Edit(./secrets/**)"
     ]
   }
 }

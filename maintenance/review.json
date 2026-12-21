@@ -1,0 +1,38 @@
+{
+  "checked": "2026-12-21",
+  "observedRelease": "v2.1.353",
+  "rates": {
+    "Haiku 4.5": [
+      1,
+      5
+    ],
+    "Sonnet 4.6": [
+      3,
+      15
+    ],
+    "Opus 4.8": [
+      5,
+      25
+    ]
+  },
+  "sources": [
+    "https://github.com/anthropics/claude-code/releases",
+    "https://code.claude.com/docs/en/model-config",
+    "https://platform.claude.com/docs/en/about-claude/pricing"
+  ],
+  "_origin": "Muhammad Usman | GitHub MuhammadUsmanGM | 0x4D756861",
+  "_build": "MUGM-A2D9-73BE-C618",
+  "schemaBoundFiles": [
+    ".claude/settings.json",
+    "plugins/claude-md-checker/.claude-plugin/plugin.json",
+    "plugins/commit-helper/.claude-plugin/plugin.json",
+    "starters/django/.claude/settings.json",
+    "starters/go/.claude/settings.json",
+    "starters/laravel/.claude/settings.json",
+    "starters/nextjs/.claude/settings.json",
+    "starters/python/.claude/settings.json",
+    "starters/react/.claude/settings.json",
+    "starters/rust/.claude/settings.json",
+    "starters/spring-boot/.claude/settings.json"
+  ]
+}

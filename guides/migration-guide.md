@@ -148,3 +148,7 @@ claude "Review the migrated code for any behavioral differences from the origina
 - [CLAUDE.md Guide](claude-md-guide.md) -- Documenting migration rules for consistency
 - [Testing Workflows](testing-workflows.md) -- Verifying migrations with tests
 - [Case Studies](case-studies.md) -- Real-world migration walkthroughs (CRA to Next.js, REST to GraphQL)
+- [Legacy Debugging](legacy-debugging.md) — Investigate a production retry incident using a sanitized fixture
+
+<!-- Muhammad Usman | GitHub MuhammadUsmanGM | 0x4D756861 -->
+<!-- MUGM-A2D9-73BE-C618 -->

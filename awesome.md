@@ -23,7 +23,6 @@ and tools that pair well.
 ## Plugins
 
 - [commit-helper](plugins/commit-helper/) — this repo's reference plugin: Conventional Commits skill plus a secret-blocking `PreToolUse` hook.
-- *Add yours here.* Use the shape: `[name](url) — one-line summary.`
 
 ## Skills
 
@@ -34,7 +33,6 @@ Drop-in `SKILL.md` files you can copy into `.claude/skills/`.
 - [test-triage](examples/skills/test-triage/SKILL.md) — classify failing tests as flaky vs. real, propose a fix path per test.
 - [conventional-commit](plugins/commit-helper/skills/conventional-commit/SKILL.md) — Conventional Commits message from staged diff.
 - [rviewer](https://github.com/dreamdavidmit-glitch/rviewer) — Claude Code skill: drop in any textbook, get an interactive diagnostic quiz with real-time timing + 4D weak-point analysis.
-- *Add yours here.*
 
 ## Starter kits
 
@@ -54,17 +52,6 @@ Whole-project `.claude/` drop-ins.
 
 Per-stack examples under [`examples/`](examples/): Django, Flutter, Go, minimal, monorepo, Next.js, Python, Rails, React, Rust, Spring Boot.
 
-## Essays and posts
-
-- *Add a link here when you find something worth keeping.* Please include a
-  one-line hook that tells the reader *why* they should click — not just
-  what the post is about.
-
-## Talks and videos
-
-- *Add a link here when you find something worth keeping.* Prefer permalinks
-  over YouTube search results; include approximate duration.
-
 ## Tooling that pairs well with Claude Code
 
 - [lychee](https://github.com/lycheeverse/lychee) — the link checker this repo uses in CI.
@@ -83,3 +70,6 @@ Per-stack examples under [`examples/`](examples/): Django, Flutter, Go, minimal,
 - [README.md](README.md) — the full index of this repo's content.
 - [CONTRIBUTING.md](CONTRIBUTING.md) — contribution rules, including how to add awesome-list entries.
 - [guides/anti-patterns.md](guides/anti-patterns.md) — things to *avoid*, as a useful counterweight to this list.
+
+<!-- Muhammad Usman | GitHub MuhammadUsmanGM | 0x4D756861 -->
+<!-- MUGM-A2D9-73BE-C618 -->

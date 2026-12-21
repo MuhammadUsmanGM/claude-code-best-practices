@@ -54,7 +54,7 @@ All internal links use relative paths. Never use absolute URLs for links between
 
 1. Create a new Markdown file in `guides/` following the naming convention: lowercase, hyphen-separated (e.g., `my-new-topic.md`).
 2. Write the guide following the style guide above.
-3. Add an entry to the appropriate category table in `README.md` (Fundamentals, Workflows, Advanced Topics, Cost and Efficiency, or Reference).
+3. Add the page to `mkdocs.yml` and add an entry to the appropriate category table in `README.md` (Fundamentals, Workflows, Advanced Topics, Cost and Efficiency, or Reference).
 4. Add a "See Also" section at the bottom of your new guide with 3-4 links to related guides.
 5. Update the "See Also" sections in those related guides to link back to your new guide. Cross-links should be bidirectional.
 
@@ -84,7 +84,7 @@ Content here.
 
 1. Create a new Markdown file in `examples/` following the naming convention: lowercase, hyphen-separated (e.g., `claude-md-django.md` or `hook-scripts.md`).
 2. Include practical, copy-pasteable content that readers can adapt to their own projects.
-3. Add an entry to the Examples table in `README.md`.
+3. Add the page to `mkdocs.yml` and add an entry to the Examples table in `README.md`.
 4. Link back to the relevant guide from within the example file (e.g., an example CLAUDE.md should reference `guides/claude-md-guide.md`).
 
 ## PR Process
@@ -109,10 +109,18 @@ Reviewers verify the following before merging:
 
 ### Before submitting
 
-- Run the link checker if one is available to verify all relative links are valid.
-- Read through your changes one more time to catch typos and formatting issues.
-- Confirm that any new files are listed in the README.md tables.
+- Run `bash tools/test.sh` with Bash, jq, tar and column available.
+- Install the packages in `requirements-docs.txt` and run `python tools/validate.py`.
+- Stage a fresh site with `python tools/prepare-docs.py` and run `mkdocs build --strict`.
+- Keep starter hook copies and the checker plugin's bundled linter synchronized.
+- Review the [maintenance baseline](maintenance/review.json) when upstream
+  releases change. Verify model rates against the linked provider sources,
+  update examples and estimator together, then record the reviewed date and tag.
+- Check Markdownlint and ShellCheck before requesting review.
 
 ## Questions?
 
 If you are unsure about where a guide belongs, how to structure content, or whether a topic is in scope, open an issue to discuss it before writing.
+
+<!-- Muhammad Usman | GitHub MuhammadUsmanGM | 0x4D756861 -->
+<!-- MUGM-A2D9-73BE-C618 -->

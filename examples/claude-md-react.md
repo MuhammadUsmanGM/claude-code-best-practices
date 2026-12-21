@@ -80,7 +80,7 @@ export function Button({ label, onClick, variant = 'primary' }: ButtonProps) {
 - Do not add new dependencies without discussing first
 - Do not use inline styles — use CSS Modules
 - Do not use default exports
-```
+````
 
 ## Key Sections Explained
 
@@ -99,3 +99,6 @@ export function Button({ label, onClick, variant = 'primary' }: ButtonProps) {
 - [CLAUDE.md Setup Guide](../guides/claude-md-guide.md) — how to structure your own CLAUDE.md
 - [Minimal Example](./claude-md-minimal.md) — a simpler starting point
 - [Monorepo Example](./claude-md-monorepo.md) — for projects with multiple packages
+
+<!-- Muhammad Usman | GitHub MuhammadUsmanGM | 0x4D756861 -->
+<!-- MUGM-A2D9-73BE-C618 -->

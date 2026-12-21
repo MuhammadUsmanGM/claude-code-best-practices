@@ -135,3 +135,7 @@ For complete real-world examples, see the [Examples](../README.md) section in th
 - [Common Mistakes](common-mistakes.md) -- Anti-patterns to avoid
 - [Team Setup](team-setup.md) -- Sharing CLAUDE.md across a team
 - [Custom Instructions](custom-instructions.md) -- Advanced personas and role-based patterns
+- [Memory and Rules](memory-and-rules.md) — Scope instructions by path and review learned project facts
+
+<!-- Muhammad Usman | GitHub MuhammadUsmanGM | 0x4D756861 -->
+<!-- MUGM-A2D9-73BE-C618 -->

@@ -5,7 +5,7 @@ on:
   # owner of ANTHROPIC_API_KEY for tokens, and we're not funding that right
   # now. Re-enable by uncommenting the `schedule:` block below once a key is
   # set as a repo secret. Manual runs via workflow_dispatch still work for
-  # anyone who sets the secret on their fork.
+  # fork maintainers who also adapt the repository guard.
   #
   # schedule:
   #   - cron: '17 3 * * *'
@@ -13,13 +13,13 @@ on:
     inputs:
       models:
         description: 'Comma-separated models'
-        default: 'sonnet-4.6,haiku-4.5'
+        default: 'sonnet'
       runs:
         description: 'Runs per cell'
-        default: '3'
+        default: '1'
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: benchmarks
@@ -35,47 +35,40 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
 
       - name: Install Claude Code
         run: npm install -g @anthropic-ai/claude-code
 
-      - name: Install jq and bc
-        run: sudo apt-get update && sudo apt-get install -y jq bc
+      - name: Install jq and column
+        run: sudo apt-get update && sudo apt-get install -y jq bsdextrautils
 
       - name: Run benchmark harness
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          MODELS: ${{ inputs.models || 'sonnet' }}
+          RUNS: ${{ inputs.runs || '1' }}
         run: |
           set -euo pipefail
-          date="$(date -u +%Y-%m-%d)"
-          out="benchmarks/history/${date}.csv"
+          test -n "$ANTHROPIC_API_KEY"
           mkdir -p benchmarks/history
-          models="${{ github.event.inputs.models || 'sonnet-4.6,haiku-4.5' }}"
-          runs="${{ github.event.inputs.runs || '3' }}"
-          bash tools/benchmark.sh \
-            --repo "$PWD" \
-            --models "$models" \
-            --runs "$runs" \
-            --tasks "T1,T2,T5" \
-            --out "$out"
-          echo "OUT_FILE=$out" >> "$GITHUB_ENV"
+          out="benchmarks/history/$(date -u +%Y-%m-%d)-${GITHUB_RUN_ID}.csv"
+          bash tools/benchmark.sh --tasks T0 --models "$MODELS" --runs "$RUNS" --out "$out"
+          bash tools/benchmark-summary.sh
+          awk -F, 'NR>1 && $9!="pass" {exit 1}' "$out"
 
-      - name: Regenerate summary
-        run: bash tools/benchmark-summary.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: benchmark-results
+          path: |
+            benchmarks/history/*.csv
+            benchmarks/latest.md
 
-      - name: Commit results
-        run: |
-          set -euo pipefail
-          git config user.name  "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add benchmarks/history/*.csv benchmarks/latest.md
-          if git diff --cached --quiet; then
-            echo "No benchmark changes to commit."
-            exit 0
-          fi
-          git commit -m "bench: nightly run $(date -u +%Y-%m-%d)"
-          git push
+# Muhammad Usman | GitHub MuhammadUsmanGM | 0x4D756861
+# MUGM-A2D9-73BE-C618

@@ -18,7 +18,6 @@ on:
 
 permissions:
   contents: read
-  issues: write
 
 jobs:
   links:
@@ -39,3 +38,6 @@ jobs:
             './**/*.md'
           fail: true
           token: ${{ secrets.GITHUB_TOKEN }}
+
+# Muhammad Usman | GitHub MuhammadUsmanGM | 0x4D756861
+# MUGM-A2D9-73BE-C618

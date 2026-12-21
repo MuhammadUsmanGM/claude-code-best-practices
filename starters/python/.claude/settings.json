@@ -5,7 +5,10 @@
       {
         "matcher": "Write|Edit",
         "hooks": [
-          { "type": "command", "command": "bash .claude/hooks/block-secrets.sh" }
+          {
+            "type": "command",
+            "command": "bash .claude/hooks/block-secrets.sh"
+          }
         ]
       }
     ],
@@ -13,7 +16,10 @@
       {
         "matcher": "Write|Edit",
         "hooks": [
-          { "type": "command", "command": "bash .claude/hooks/format-on-write.sh" }
+          {
+            "type": "command",
+            "command": "bash .claude/hooks/format-on-write.sh"
+          }
         ]
       }
     ]
@@ -26,15 +32,9 @@
       "Bash(pyright:*)",
       "Bash(pytest:*)",
       "Bash(python -m pytest:*)",
-      "Bash(uvicorn:*)",
-      "Bash(python manage.py:*)",
-      "Bash(alembic:*)",
       "Bash(git status:*)",
       "Bash(git diff:*)",
       "Bash(git log:*)",
-      "Bash(git branch:*)",
-      "Bash(git add:*)",
-      "Bash(git commit:*)",
       "Read",
       "Glob",
       "Grep",
@@ -46,7 +46,14 @@
       "Bash(rm -rf:*)",
       "Bash(pip install:*)",
       "Bash(poetry add:*)",
-      "Bash(uv add:*)"
+      "Bash(uv add:*)",
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(./secrets/**)",
+      "Read(./credentials/**)",
+      "Edit(./.env)",
+      "Edit(./.env.*)",
+      "Edit(./secrets/**)"
     ]
   }
 }

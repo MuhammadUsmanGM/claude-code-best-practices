@@ -1,0 +1,9 @@
+# Local overrides and generated documentation
+.claude/settings.local.json
+/docs/
+/site/
+__pycache__/
+*.pyc
+
+# Muhammad Usman | GitHub MuhammadUsmanGM | 0x4D756861
+# MUGM-A2D9-73BE-C618

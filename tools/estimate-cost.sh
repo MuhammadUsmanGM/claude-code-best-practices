@@ -40,7 +40,7 @@ echo ""
 FILE_COUNT=$(find "$PROJECT_DIR" \
   -type f \
   \( -name "*.ts" -o -name "*.tsx" -o -name "*.js" -o -name "*.jsx" \
-     -o -name "*.py" -o -name "*.go" -o -name "*.rs" -o -name "*.java" \
+     -o -name "*.py" -o -name "*.go" -o -name "*.rs" -o -name "*.java" -o -name "*.php" \
      -o -name "*.rb" -o -name "*.dart" -o -name "*.swift" -o -name "*.kt" \
      -o -name "*.css" -o -name "*.scss" -o -name "*.html" -o -name "*.vue" \
      -o -name "*.svelte" -o -name "*.c" -o -name "*.cpp" -o -name "*.h" \) \
@@ -58,7 +58,7 @@ FILE_COUNT=$(find "$PROJECT_DIR" \
 TOTAL_LINES=$(find "$PROJECT_DIR" \
   -type f \
   \( -name "*.ts" -o -name "*.tsx" -o -name "*.js" -o -name "*.jsx" \
-     -o -name "*.py" -o -name "*.go" -o -name "*.rs" -o -name "*.java" \
+     -o -name "*.py" -o -name "*.go" -o -name "*.rs" -o -name "*.java" -o -name "*.php" \
      -o -name "*.rb" -o -name "*.dart" \) \
   ! -path "*/node_modules/*" \
   ! -path "*/.git/*" \
@@ -91,7 +91,7 @@ echo -e "  Est. total tokens:   $TOTAL_TOKENS"
 echo -e "  CLAUDE.md:           $HAS_CLAUDE_MD ($CLAUDE_MD_LINES lines)"
 echo ""
 
-# ── Pricing (as of April 2026) ───────────────────────────────────────────
+# ── Pricing (as of December 2026) ───────────────────────────────────────────
 # Prices per million tokens
 
 HAIKU_INPUT=1.00
@@ -112,12 +112,12 @@ calc_cost() {
   echo "scale=3; ($input_k * $price_in / 1000) + ($output_k * $price_out / 1000)" | bc 2>/dev/null || echo "N/A"
 }
 
-echo -e "${BOLD}Estimated Cost Per Task${RESET}"
+echo -e "${BOLD}Estimated Cost Per Task (fixed token examples, independent of project size)${RESET}"
 echo -e "${DIM}(Rough estimates — actual costs vary with task complexity and conversation length)${RESET}"
 echo ""
 
 # Task definitions: (name, input_tokens_K, output_tokens_K, description)
-printf "  %-30s %-10s %-10s %-10s\n" "Task" "Haiku" "Sonnet" "Opus"
+printf "  %-30s %-10s %-10s %-10s\n" "Task" "Haiku 4.5" "Sonnet 4.6" "Opus 4.8"
 echo -e "  ${DIM}──────────────────────────────────────────────────────────────${RESET}"
 
 # Simple question / explanation (~5K in, ~1K out)
@@ -169,7 +169,7 @@ echo ""
 echo -e "${BOLD}Cost-Saving Tips${RESET}"
 echo ""
 echo "  - Use Haiku for simple tasks (explain, review, summarize)"
-echo "  - Use Sonnet for most development work (default)"
+echo "  - Compare models on a representative task with a test"
 echo "  - Use Opus only for complex architecture, hard bugs, or large refactors"
 echo "  - Run /compact regularly to reduce context size and cost"
 echo "  - Use --max-turns to limit runaway agentic loops"
@@ -182,5 +182,8 @@ if [ "$HAS_CLAUDE_MD" = "No" ]; then
 fi
 
 echo ""
-echo -e "${DIM}Prices based on Anthropic API pricing as of April 2026.${RESET}"
+echo -e "${DIM}Prices based on Anthropic API pricing as of December 2026.${RESET}"
 echo -e "${DIM}Actual costs depend on caching, context reuse, and conversation patterns.${RESET}"
+
+# Muhammad Usman | GitHub MuhammadUsmanGM | 0x4D756861
+# MUGM-A2D9-73BE-C618

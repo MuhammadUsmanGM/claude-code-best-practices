@@ -1,87 +1,42 @@
 # Example MCP Server Configurations
 
-These are ready-to-use `.claude/settings.json` snippets for popular MCP servers. Each entry goes inside the `mcpServers` object in your settings file. For background on MCP, see the [MCP Servers Guide](../guides/mcp-servers.md).
+These project-level `.mcp.json` examples demonstrate transport and scope.
+Substitute an approved service. Each example assumes a reviewed implementation.
+See [MCP servers](../guides/mcp-servers.md) for access checks.
 
-## GitHub Server
-
-Gives Claude access to GitHub tools: create/read issues, read pull requests, list repositories, and more.
+## Remote HTTP server
 
 ```json
 {
   "mcpServers": {
-    "github": {
-      "command": "npx",
-      "args": ["-y", "@modelcontextprotocol/server-github"],
-      "env": {
-        "GITHUB_PERSONAL_ACCESS_TOKEN": "<your-token>"
-      }
+    "issues": {
+      "type": "http",
+      "url": "${ISSUE_TRACKER_MCP_URL}"
     }
   }
 }
 ```
 
-Generate a fine-grained personal access token at GitHub Settings > Developer settings > Personal access tokens. Grant only the repository permissions you need (Issues read/write, Pull Requests read, etc.).
+Configure the approved URL in the environment. Use the service's supported
+authentication flow and a read-only identity when reviewing tickets.
 
-## PostgreSQL Server
-
-Gives Claude read access to your database schema and data for queries and debugging.
+## Local stdio server
 
 ```json
 {
   "mcpServers": {
-    "postgres": {
-      "command": "npx",
-      "args": ["-y", "@modelcontextprotocol/server-postgres"],
-      "env": {
-        "POSTGRES_CONNECTION_STRING": "postgresql://readonly_user:password@localhost:5432/mydb"
-      }
+    "schema": {
+      "command": "node",
+      "args": ["tools/schema-server.mjs"],
+      "env": {"SCHEMA_FILE": "fixtures/schema.json"}
     }
   }
 }
 ```
 
-Always use read-only database credentials. Create a dedicated role with `GRANT SELECT` on the tables Claude needs. Never expose credentials with write or DDL permissions.
-
-## Filesystem Server
-
-Gives Claude access to specific directories outside the project root, useful for shared documentation or data files.
-
-```json
-{
-  "mcpServers": {
-    "filesystem": {
-      "command": "npx",
-      "args": [
-        "-y", "@modelcontextprotocol/server-filesystem",
-        "/path/to/shared-docs",
-        "/path/to/data"
-      ]
-    }
-  }
-}
-```
-
-Each positional argument is a directory the server exposes. Claude can read and write files within these directories. Omit directories you do not want Claude to access.
-
-## Slack Server
-
-Gives Claude the ability to read channels, post messages, and search Slack history.
-
-```json
-{
-  "mcpServers": {
-    "slack": {
-      "command": "npx",
-      "args": ["-y", "@anthropic/mcp-server-slack"],
-      "env": {
-        "SLACK_BOT_TOKEN": "xoxb-your-bot-token"
-      }
-    }
-  }
-}
-```
-
-Required OAuth scopes for the Slack app: `channels:history`, `channels:read`, `chat:write`, `users:read`. Add `groups:read` and `groups:history` if you need private channel access. Configure these in your Slack app's OAuth & Permissions page.
+This pattern assumes a local server that reads a schema fixture. Keep real
+database credentials outside the process. Review the implementation before
+starting it.
 
 ## Custom Project Server
 
@@ -97,7 +52,7 @@ import { z } from "zod";
 const server = new McpServer({ name: "user-lookup", version: "1.0.0" });
 
 server.tool("lookup_user", { email: z.string().email() }, async ({ email }) => {
-  const user = await db.users.findByEmail(email); // your DB logic
+  const user = { found: email === "demo@example.org" }; // your DB logic
   return {
     content: [{ type: "text", text: JSON.stringify(user, null, 2) }],
   };
@@ -107,55 +62,30 @@ const transport = new StdioServerTransport();
 await server.connect(transport);
 ```
 
-Register it in settings:
+Register it in `.mcp.json` with a reviewed local TypeScript runner:
 
 ```json
 {
   "mcpServers": {
     "project-tools": {
-      "command": "npx",
-      "args": ["tsx", "tools/mcp-user-lookup.ts"]
+      "command": "node",
+      "args": ["--import", "tsx", "tools/mcp-user-lookup.ts"]
     }
   }
 }
 ```
 
-## Multi-Server Setup
+## Verify both scopes
 
-A complete configuration combining multiple servers. This goes in `.claude/settings.json`.
-
-```json
-{
-  "mcpServers": {
-    "github": {
-      "command": "npx",
-      "args": ["-y", "@modelcontextprotocol/server-github"],
-      "env": {
-        "GITHUB_PERSONAL_ACCESS_TOKEN": "<your-token>"
-      }
-    },
-    "postgres": {
-      "command": "npx",
-      "args": ["-y", "@modelcontextprotocol/server-postgres"],
-      "env": {
-        "POSTGRES_CONNECTION_STRING": "postgresql://readonly_user:password@localhost:5432/mydb"
-      }
-    },
-    "filesystem": {
-      "command": "npx",
-      "args": [
-        "-y", "@modelcontextprotocol/server-filesystem",
-        "/path/to/shared-docs"
-      ]
-    }
-  }
-}
-```
-
-Set sensitive values as environment variables rather than hardcoding them. For example, use `$GITHUB_PERSONAL_ACCESS_TOKEN` and ensure the variable is set in your shell profile. Each server runs as a separate process and Claude discovers their tools at startup.
+Use `claude mcp list` and `/mcp` to inspect the active servers. Make a request
+using synthetic data and confirm only the expected fields are returned.
+Review server logs for unexpected payloads. Revoke test credentials afterwards.
 
 ## See Also
 
 - [MCP Servers Guide](../guides/mcp-servers.md) — how MCP works, configuration details, and troubleshooting
 - [Security Practices](../guides/security-practices.md) — credential management and access control
 - [Team Setup](../guides/team-setup.md) — sharing MCP configurations across a team
+
+<!-- Muhammad Usman | GitHub MuhammadUsmanGM | 0x4D756861 -->
+<!-- MUGM-A2D9-73BE-C618 -->

@@ -8,8 +8,8 @@ Multi-agent workflows shine when:
 
 - **Tasks are parallelizable.** Multiple files or features can be worked on independently.
 - **The scope is large.** A single conversation would exhaust its context window before finishing.
-- **Isolation matters.** Each agent works in its own git worktree, preventing merge conflicts.
-- **Speed is important.** Three agents working in parallel finish faster than one working sequentially.
+- **Isolation matters.** Assign separate workspaces or disjoint file ownership.
+- **Independent checks exist.** Compare results after accounting for coordination time.
 
 Avoid multi-agent for small tasks, tightly coupled changes, or work that requires constant coordination between agents.
 
@@ -21,11 +21,11 @@ The multi-agent system uses a lead-agent model:
 2. **Teammate agents** — Independent Claude Code instances that each work on assigned tasks.
 3. **Task system** — A shared task board that tracks what each agent is working on.
 
-Each teammate runs in its own worktree (a separate working copy of the repository), so agents can edit files simultaneously without conflicts.
-
 ## Creating a Team
 
-Use the `/teams` command or ask Claude to create a team for a large task:
+[Agent teams](https://code.claude.com/docs/en/agent-teams) are experimental.
+Enable `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1` in a supported environment.
+Ask the lead to divide work and name the owner of each shared interface.
 
 ```
 Create a team to implement the new user dashboard. We need:
@@ -51,12 +51,9 @@ The team lead creates tasks and assigns them. Teammates pick up tasks, work on t
 
 ## Worktrees for Isolation
 
-Each teammate agent operates in its own git worktree, which is a separate checkout of the repository that shares the same git history. This means:
-
-- Agents can edit the same files without conflicting
-- Each agent has a clean working directory
-- Changes are merged back through normal git workflows
-- Worktrees are created automatically in `.claude/worktrees/`
+Teammates can share files. Assign one writer per file or explicitly configure
+separate worktrees. A worktree separates working copies. Conflicting edits
+still need reconciliation and shared services still need independent test data.
 
 ## Spawning Subagents
 
@@ -66,7 +63,7 @@ Beyond full team workflows, you can use subagents for lighter-weight parallelism
 - **Parallel exploration** — Investigating multiple potential solutions simultaneously
 - **Context protection** — Heavy file reading stays in the subagent's context
 
-Subagents differ from teammates in that they run within your current session and do not get their own worktree. They share your working directory but have their own context window.
+Subagents have independent context. Configure worktree isolation explicitly when needed.
 
 ## Communication Between Agents
 
@@ -167,3 +164,7 @@ When multiple agents modify related files, conflicts can arise during merge. Str
 - [Advanced Architecture](advanced-architecture.md) -- Using multi-agent for architectural design
 - [Case Studies](case-studies.md) -- Real-world examples of multi-agent workflows
 - [Team Setup](team-setup.md) -- Organizing team configurations
+- [Automated Review](automated-review.md) — Trace a contract regression with a read-only subagent
+
+<!-- Muhammad Usman | GitHub MuhammadUsmanGM | 0x4D756861 -->
+<!-- MUGM-A2D9-73BE-C618 -->

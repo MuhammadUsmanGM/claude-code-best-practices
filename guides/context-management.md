@@ -1,19 +1,20 @@
 # Managing the Context Window
 
-Claude Code operates within a context window whose size depends on your model and plan. **Opus 4.8 supports a 1M token context window** by default on Max, Team, and Enterprise plans. Sonnet and Haiku have smaller windows. How you manage that window directly affects response quality, speed, and cost. This guide covers strategies for keeping context focused and knowing when to start fresh.
+Use `/context` to see what occupies the current session. Capacity depends on
+the model and provider. Check again after loading a large tool result.
 
 ## How Context Works
 
-Every message you send, every file Claude reads, and every tool result occupies tokens in the context window. With the 1M token limit, you can sustain much longer sessions than before -- reading dozens of files, making multi-file changes, and iterating extensively without hitting the ceiling. However, as the conversation grows, older messages get compressed automatically. Understanding this lifecycle helps you work more effectively:
+Messages, instructions, file reads and tool output all share the window.
 
 1. **Fresh context** — Early in a conversation, Claude has full access to everything discussed.
-2. **Active window** — With Opus 4.8 on Max/Team/Enterprise, the 1M token window lets you work through large features, multi-file refactors, and extended debugging sessions in a single conversation. Smaller models hit compression sooner.
+2. **Active window** — Keep the current task, constraints and relevant code together.
 3. **Compression** — As the window fills, the system summarizes older messages to make room.
 4. **Degradation** — After heavy compression, nuance from earlier exchanges may be lost.
 
 ## The /compact Command
 
-Use `/compact` to manually trigger context compression. With the 1M token window, you no longer need to compact aggressively -- but it remains valuable for cost control and keeping Claude focused. Compact when:
+Use `/compact` to summarize earlier work. Consider compacting at these points.
 
 - You have finished one subtask and are moving to another (reduces cost of subsequent messages)
 - The conversation has accumulated a lot of tool output you no longer need
@@ -53,19 +54,12 @@ Find all the places where we handle authentication errors
 and summarize the patterns used.
 ```
 
-## What 1M Tokens Gets You (Opus 4.8 on Max/Team/Enterprise)
+## Budget for the next decision
 
-To put the Opus 4.8 context limit in perspective:
-
-| Content | Approximate tokens |
-|---------|-------------------|
-| One source file (~200 lines) | ~2,000 |
-| 10 source files | ~20,000 |
-| A 50-message conversation with tool use | ~100,000-200,000 |
-| A full-day pair programming session | ~400,000-600,000 |
-| Reading an entire medium codebase (500 files) | ~1,000,000 |
-
-With Opus on Max/Team/Enterprise, most development sessions -- even long ones -- will stay well within the 1M limit. You can comfortably read entire modules, iterate on complex features, and run multiple test-fix cycles without running out of room. On Sonnet or Haiku, context management remains important since these models have smaller windows.
+Before opening another large file, name the decision it will inform. For example,
+when a request returns 403, inspect route registration, policy evaluation and
+the failing test first. Record which policy ran. Summarize the log in a few lines
+and keep a reference to the original trace outside the conversation.
 
 ## When to Start Fresh
 
@@ -104,3 +98,8 @@ The compression is lossy — specific code snippets, exact line numbers, and nua
 - [Multi-Agent](multi-agent.md) — Using subagents for context isolation
 - [Prompt Tips](prompt-tips.md) — Writing effective prompts within context constraints
 - [Agent View](agent-view.md) — Spot the session whose context is bloating
+- [Memory and Rules](memory-and-rules.md) — Scope instructions by path and review learned project facts
+- [Legacy Debugging](legacy-debugging.md) — Investigate a production retry incident using a sanitized fixture
+
+<!-- Muhammad Usman | GitHub MuhammadUsmanGM | 0x4D756861 -->
+<!-- MUGM-A2D9-73BE-C618 -->

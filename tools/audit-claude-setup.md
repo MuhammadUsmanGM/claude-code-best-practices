@@ -24,10 +24,13 @@ useful as a CI gate on setup quality.
 
 | Area | Checks | Points |
 |------|--------|--------|
-| CLAUDE.md | Present, has 3+ `##` sections, reasonable length | 35 |
+| CLAUDE.md | Present, has 3+ `##` sections, reasonable length | 30 |
 | settings.json | Present, valid JSON, no embedded secrets | 25 |
-| Permissions | Non-empty allowlist, `git push` denied | 25 |
+| Permissions | Check for unrestricted shell grants, `git push` denied | 25 |
 | Hooks | Configured, referenced scripts exist on disk | 15 |
+| Hygiene | Local overrides ignored | 5 |
+
+A score reflects these heuristics only. Review managed policies, shell access and external tools separately. Use jq for full coverage.
 
 Every FAIL and WARN comes with the reason and the fix. The output ends with a
 score and a one-line verdict:
@@ -74,3 +77,6 @@ a floor, not a target.
 - [Security Practices](../guides/security-practices.md) -- the settings this tool checks for
 - [Hooks](../guides/hooks.md) -- wiring the hook scripts it verifies exist
 - [Team Setup](../guides/team-setup.md) -- rolling a shared setup out across a team
+
+<!-- Muhammad Usman | GitHub MuhammadUsmanGM | 0x4D756861 -->
+<!-- MUGM-A2D9-73BE-C618 -->

@@ -19,14 +19,14 @@ fi
 violations=()
 
 case "$file_path" in
-  *.env|*.env.*|*.pem|*.key|*/id_rsa|*/id_ed25519|*credentials*.json|*service-account*.json)
+  *.env|*.env.*|*.pem|*.key|id_rsa|id_ed25519|*/id_rsa|*/id_ed25519|*credentials*.json|*service-account*.json)
     violations+=("sensitive filename: $file_path")
     ;;
 esac
 
 check() {
   local pattern="$1" label="$2"
-  if printf '%s' "$content" | grep -Eq -- "$pattern"; then
+  if grep -Eq -- "$pattern" <<< "$content"; then
     violations+=("$label")
   fi
 }
@@ -50,3 +50,6 @@ if [ ${#violations[@]} -gt 0 ]; then
 fi
 
 exit 0
+
+# Muhammad Usman | GitHub MuhammadUsmanGM | 0x4D756861
+# MUGM-A2D9-73BE-C618

@@ -6,12 +6,14 @@ on:
     paths:
       - 'examples/claude-md-*.md'
       - 'CLAUDE.md'
+      - 'starters/**/CLAUDE.md'
       - 'tools/lint-claude-md.sh'
       - '.github/workflows/lint-claude-md.yml'
   pull_request:
     paths:
       - 'examples/claude-md-*.md'
       - 'CLAUDE.md'
+      - 'starters/**/CLAUDE.md'
       - 'tools/lint-claude-md.sh'
       - '.github/workflows/lint-claude-md.yml'
 
@@ -29,7 +31,7 @@ jobs:
           set -uo pipefail
           status=0
           # Include the repo's own CLAUDE.md and every example template.
-          files=(CLAUDE.md)
+          files=(CLAUDE.md starters/*/CLAUDE.md)
           while IFS= read -r f; do files+=("$f"); done < <(find examples -name 'claude-md-*.md' | sort)
 
           for f in "${files[@]}"; do
@@ -46,3 +48,6 @@ jobs:
             fi
           done
           exit $status
+
+# Muhammad Usman | GitHub MuhammadUsmanGM | 0x4D756861
+# MUGM-A2D9-73BE-C618

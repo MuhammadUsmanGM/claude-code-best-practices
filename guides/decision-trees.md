@@ -44,8 +44,8 @@ flowchart TD
 
 - Haiku wins on tight, localized edits because the recovery cost from a
   partial fix is low — if it misses, you spot it instantly.
-- Sonnet is the cost-quality frontier for 5 out of 6 tasks in the
-  [benchmark set](benchmarks.md). It's the right default.
+- Start routine work with Sonnet and compare against a task-specific baseline.
+
 - Opus earns its premium on reasoning depth (migrations, risk analysis,
   architecture) and on tasks where *not* getting it right the first time
   costs more than the model premium would.
@@ -60,11 +60,11 @@ Cross-refs: [Performance Tuning](performance-tuning.md) · [Benchmarks](benchmar
 flowchart TD
   Start["Ready to prompt Claude"] --> Q1{Touches ≥3 files<br/>or approach unclear?}
 
-  Q1 -->|No| Skip["Skip plan mode<br/><i>~15–20% overhead<br/>not worth it on trivial tasks</i>"]
+  Q1 -->|No| Skip["Skip plan mode<br/><i>small, reversible change</i>"]
 
   Q1 -->|Yes| Q2{You have a clear<br/>preferred approach?}
   Q2 -->|Yes, and I trust it| Skip2["Skip plan mode,<br/>state the approach in the prompt<br/><i>faster than approving a plan<br/>that just restates yours</i>"]
-  Q2 -->|No, want Claude to propose| Plan["Use plan mode<br/><i>~30–50% fewer total tokens<br/>end-to-end, fewer reverts</i>"]
+  Q2 -->|No, want Claude to propose| Plan["Use plan mode<br/><i>compare options before editing</i>"]
 
   Q1 -->|Migration, refactor,<br/>or new feature| Plan
 
@@ -79,12 +79,11 @@ Use plan mode when the task **touches ≥ 3 files** *or* **you don't yet know
 the best approach**. Skip it when the change is local and obvious, or when
 you already have a preferred approach you can state in one sentence.
 
-### The break-even rule
+### When a plan pays off
 
-Plan mode adds ~15–20% overhead on trivial tasks but *saves* 20–30% on
-tasks that would otherwise need rework. The break-even is roughly "touches
-≥ 3 files" or "approach non-obvious." See [Benchmarks](benchmarks.md) for
-the numbers this rule is calibrated from.
+Estimate the cost of undoing a wrong decision. A small change to authentication
+may merit more planning than a mechanical rename across many files.
+Use the [benchmark method](benchmarks.md) to compare equivalent completed tasks.
 
 ### Common mistakes
 
@@ -105,8 +104,11 @@ Cross-refs: [Workflow Patterns](workflow-patterns.md) · [Prompt Tips](prompt-ti
 
 - [Performance Tuning](performance-tuning.md) — deeper coverage of model
   selection criteria than the tree above
-- [Benchmarks](benchmarks.md) — the numbers that calibrate both trees
+- [Benchmarks](benchmarks.md) — measure outcomes for your workflow
 - [Workflow Patterns](workflow-patterns.md) — when plan mode fits inside a
   larger workflow
 - [Anti-Patterns Gallery](anti-patterns.md) — AP-11 through AP-14 cover
   prompt failures that plan mode can catch early
+
+<!-- Muhammad Usman | GitHub MuhammadUsmanGM | 0x4D756861 -->
+<!-- MUGM-A2D9-73BE-C618 -->

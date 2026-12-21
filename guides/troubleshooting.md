@@ -25,7 +25,7 @@ echo $ANTHROPIC_API_KEY | head -c 10
 **Fixes:**
 - Wait a minute and retry — rate limits reset quickly
 - Use `/compact` to reduce context size, which reduces tokens per request
-- Switch to a smaller model with `/model claude-haiku-4-5-20251001` for less contention
+- Switch to a smaller model with `/model haiku` for less contention
 - If persistent, check your usage tier and billing limits in the Anthropic Console
 
 ## Context Too Long
@@ -61,7 +61,7 @@ echo $ANTHROPIC_API_KEY | head -c 10
 
 ```bash
 # Check if MCP server is running
-curl http://localhost:3000/health
+claude mcp list
 ```
 
 ## Hooks Not Firing
@@ -94,7 +94,7 @@ curl http://localhost:3000/health
 - Run `/compact` — large context is the most common cause of slowness
 - Check your network connection
 - The model may be under high load — try again in a few minutes
-- Switch to a faster model: `/model claude-haiku-4-5-20251001`
+- Switch to a faster model: `/model haiku`
 - Avoid asking Claude to process very large files or outputs in a single step
 
 ## Claude Gives Wrong or Outdated Answers
@@ -176,9 +176,9 @@ curl http://localhost:3000/health
 **Symptom:** Claude tries to read a binary file, chokes on a huge file, or the context fills up from a single read.
 
 **Fixes:**
-- Add large/binary files to `.claudeignore`
+- Narrow the search to source directories and request specific line ranges.
 - Ask Claude to read specific line ranges: "read lines 100-150 of src/bigfile.ts"
-- For generated files (bundle.js, compiled output), add them to `.claudeignore`
+- Protect generated directories with scoped rules such as `Read(./dist/**)` in `permissions.deny`.
 - If context is full from a large read, run `/compact` or `/clear`
 
 ## IDE Extension Issues
@@ -221,3 +221,6 @@ When something is not working:
 - [Cost Management](./cost-management.md) — managing token usage and rate limits
 - [CLAUDE.md Setup](./claude-md-guide.md) — properly configuring project instructions
 - [Debugging](debugging.md) — Debugging strategies for code issues
+
+<!-- Muhammad Usman | GitHub MuhammadUsmanGM | 0x4D756861 -->
+<!-- MUGM-A2D9-73BE-C618 -->

@@ -2,33 +2,26 @@
 
 Claude Code is an agentic coding assistant that operates directly in your terminal. It can read and edit files, run commands, search your codebase, and interact with Git and GitHub -- all through natural language. This guide walks you through installation, authentication, and your first productive session.
 
-## Prerequisites
-
-- **Node.js 18+**: Claude Code requires Node.js version 18 or later. Check with `node --version`.
-- **An Anthropic account**: You need an active Anthropic account with API access or a Claude Pro/Team subscription.
-- **A terminal**: Works in any Unix-like shell (macOS Terminal, Linux shell, WSL on Windows, or Git Bash).
-
 ## Installation
 
-Install Claude Code globally via npm:
+Choose your platform in the [official quickstart](https://code.claude.com/docs/en/quickstart).
+The recommended native installer works without a separate Node.js installation.
+If your organization manages software, use its approved package channel.
 
-```bash
-npm install -g @anthropic-ai/claude-code
-```
-
-To verify the installation:
+1. Install in the environment where you run your project, including inside WSL if applicable.
+2. Open a new terminal so it picks up the updated path.
+3. Verify the executable and check for conflicting installations.
 
 ```bash
 claude --version
+claude doctor
 ```
 
 ### Updating
 
-To update to the latest version:
-
-```bash
-npm update -g @anthropic-ai/claude-code
-```
+The native installer supports automatic updates. For package-managed installs,
+use the same package manager for updates. If two terminals disagree about the
+version, compare the executable locations before reinstalling.
 
 ## Authentication
 
@@ -90,7 +83,7 @@ git diff | claude -p "review these changes"
 ### Resuming Conversations
 
 ```bash
-claude --resume            # Resume the most recent conversation
+claude --resume            # Choose a previous conversation
 claude --continue          # Continue the last conversation with a new prompt
 ```
 
@@ -99,10 +92,10 @@ claude --continue          # Continue the last conversation with a new prompt
 | Flag | Description |
 |------|-------------|
 | `-p "prompt"` | Run in non-interactive (print) mode |
-| `--resume` | Resume the last conversation |
+| `--resume` | Select a previous conversation |
 | `--continue` | Continue the last conversation |
-| `--model` | Specify a model (e.g., `claude-sonnet-4-6`) |
-| `--allowedTools` | Restrict which tools Claude can use |
+| `--model` | Specify a model (e.g., `sonnet`) |
+| `--allowedTools` | Preapprove matching actions |
 | `--verbose` | Show detailed tool usage output |
 
 For more CLI options and shortcuts, see [Tips and Tricks](tips-and-tricks.md).
@@ -114,12 +107,12 @@ The fastest way to get productive is to generate a CLAUDE.md file for your proje
 **Option A: Interactive script** — answers 7 questions, outputs a ready-to-use file:
 
 ```bash
-bash tools/generate-claude-md.sh
+bash /path/to/claude-code-best-practices/tools/generate-claude-md.sh --out CLAUDE.draft.md
 ```
 
 **Option B: Let Claude do it** — paste the [Quickstart Prompt](../tools/quickstart-prompt.md) into a Claude session and it auto-generates one by reading your project files.
 
-Either way, you go from zero to a working CLAUDE.md in under 60 seconds. See the [CLAUDE.md Guide](claude-md-guide.md) for how to refine it further.
+Review the draft against the actual scripts before adopting it as `CLAUDE.md`. See the [CLAUDE.md Guide](claude-md-guide.md).
 
 ## Tips for Your First Session
 
@@ -138,3 +131,6 @@ Now that you are up and running, explore these guides to deepen your usage:
 - [Prompt Tips](prompt-tips.md) -- Write more effective instructions
 - [Workflow Patterns](workflow-patterns.md) -- Common development workflows
 - [Permission Modes](permission-modes.md) -- Control what Claude can do
+
+<!-- Muhammad Usman | GitHub MuhammadUsmanGM | 0x4D756861 -->
+<!-- MUGM-A2D9-73BE-C618 -->

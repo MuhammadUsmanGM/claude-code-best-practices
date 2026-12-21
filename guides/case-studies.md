@@ -1,6 +1,8 @@
-# Real-World Case Studies
+# Worked Engineering Scenarios
 
-Theory only takes you so far. This guide presents detailed walkthroughs of real-world tasks that developers accomplish with Claude Code -- large migrations, complex refactors, greenfield features, and production incident responses. Each case study shows the prompts used, the workflow followed, and the lessons learned.
+These examples illustrate how to plan and verify changes. Treat the project sizes,
+outcomes and coverage figures as hypothetical. Replace them with measurements from
+your own baseline before estimating effort or reporting results.
 
 ## Case Study 1: Migrating a REST API to GraphQL
 
@@ -279,3 +281,6 @@ Several patterns appear consistently in successful large-scale Claude Code tasks
 - [Migration Guide](migration-guide.md) -- Detailed migration strategies
 - [Multi-Agent](multi-agent.md) -- Teams and agent coordination
 - [Debugging](debugging.md) -- Debugging strategies and fix-and-verify workflows
+
+<!-- Muhammad Usman | GitHub MuhammadUsmanGM | 0x4D756861 -->
+<!-- MUGM-A2D9-73BE-C618 -->

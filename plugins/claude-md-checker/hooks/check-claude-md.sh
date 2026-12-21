@@ -24,32 +24,41 @@ case "$(basename -- "$file_path")" in
   *) exit 0 ;;
 esac
 
-# Locate the linter. Prefer one inside the current repo; fall back to the
-# plugin's own copy if shipped alongside.
-linter=""
-if [ -n "${CLAUDE_PROJECT_DIR:-}" ] && [ -x "${CLAUDE_PROJECT_DIR}/tools/lint-claude-md.sh" ]; then
-  linter="${CLAUDE_PROJECT_DIR}/tools/lint-claude-md.sh"
-elif [ -x "./tools/lint-claude-md.sh" ]; then
-  linter="./tools/lint-claude-md.sh"
-fi
-
-if [ -z "$linter" ]; then
-  # No linter available; do not block. The user may not be in a repo that
-  # ships it, and we shouldn't fail open writes for that reason.
-  exit 0
+# Locate the linter. Prefer a reviewed plugin copy over target-repository scripts.
+plugin_dir=${CLAUDE_PLUGIN_DIR:-$(cd "$(dirname "$0")/.." && pwd)}
+linter="$plugin_dir/lint-claude-md.sh"
+if [[ ! -f $linter ]] || ! command -v jq >/dev/null; then
+  echo "claude-md-checker needs jq and its bundled linter" >&2
+  exit 2
 fi
 
 # The linter expects a path on disk. On Edit, the file already exists. On
-# Write to a new file, lint the existing version if any; otherwise skip.
-if [ ! -f "$file_path" ]; then
-  exit 0
+# Write, materialize the proposed content even when this is the first write.
+candidate=$(mktemp)
+trap 'rm -f "$candidate"' EXIT
+if jq -e '.tool_input.content | type == "string"' <<< "$input" >/dev/null; then
+  jq -j '.tool_input.content' <<< "$input" > "$candidate"
+elif [[ -f $file_path ]]; then
+  if ! jq -j --rawfile original "$file_path" '
+    .tool_input as $e | $original | split($e.old_string) |
+    if length == 2 or ($e.replace_all and length > 1)
+    then join($e.new_string) else error("Ambiguous or missing edit target") end
+  ' <<< "$input" > "$candidate"; then
+    exit 2
+  fi
+else
+  echo "Cannot preview this CLAUDE.md edit" >&2
+  exit 2
 fi
 
-if ! output="$(bash "$linter" "$file_path" 2>&1)"; then
+if output="$(bash "$linter" "$candidate" 2>&1)"; then
+  exit 0
+else
   rc=$?
+
   # Exit code 2 from the linter == errors. Anything else (1 = warnings) we
   # let through so the user isn't blocked on style nits.
-  if [ "$rc" -eq 2 ]; then
+  if [ "$rc" -ge 2 ]; then
     {
       echo "claude-md-checker: lint-claude-md.sh reported errors in $file_path"
       echo
@@ -62,3 +71,6 @@ if ! output="$(bash "$linter" "$file_path" 2>&1)"; then
 fi
 
 exit 0
+
+# Muhammad Usman | GitHub MuhammadUsmanGM | 0x4D756861
+# MUGM-A2D9-73BE-C618

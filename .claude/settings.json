@@ -29,7 +29,6 @@
       "Bash(git status:*)",
       "Bash(git diff:*)",
       "Bash(git log:*)",
-      "Bash(git branch:*)",
       "Bash(shellcheck:*)",
       "Bash(markdownlint:*)",
       "Bash(bash tools/lint-claude-md.sh:*)",
@@ -41,7 +40,14 @@
     ],
     "deny": [
       "Bash(git push:*)",
-      "Bash(rm -rf:*)"
+      "Bash(rm -rf:*)",
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(./secrets/**)",
+      "Read(./credentials/**)",
+      "Edit(./.env)",
+      "Edit(./.env.*)",
+      "Edit(./secrets/**)"
     ]
   }
 }

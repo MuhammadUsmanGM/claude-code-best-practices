@@ -143,3 +143,7 @@ Claude will:
 - [Tips and Tricks](./tips-and-tricks.md) — slash commands and shortcuts
 - [Common Mistakes](./common-mistakes.md) — Git-related anti-patterns to avoid
 - [Cost Management](./cost-management.md) — scoping commits to save tokens
+- [Automated Review](automated-review.md) — Trace a contract regression with a read-only subagent
+
+<!-- Muhammad Usman | GitHub MuhammadUsmanGM | 0x4D756861 -->
+<!-- MUGM-A2D9-73BE-C618 -->

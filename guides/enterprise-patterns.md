@@ -4,50 +4,30 @@ Individual developers can pick up Claude Code and be productive in minutes. Scal
 
 ## The Configuration Hierarchy at Scale
 
-Claude Code merges settings from three levels. In an organization, understanding this hierarchy is critical because misconfigured precedence causes inconsistent behavior across teams.
-
-| Level | Location | Who controls it | Overrides |
-|-------|----------|----------------|-----------|
-| Enterprise | Managed policy (admin-distributed) | Platform / security team | Everything below |
-| Project | `.claude/settings.json` in repo | Team lead / repo owner | User settings |
-| User | `~/.claude/settings.json` | Individual developer | Nothing above |
-
-**Enterprise policies always win.** If a security team blocks an MCP server at the enterprise level, no project or user setting can re-enable it.
+Use [managed settings](https://code.claude.com/docs/en/settings) for enforced
+policy. User-writable files are suitable for preferences and shared project
+defaults. Confirm the applicable platform and management channel before rollout.
 
 ## Governance Framework
 
 ### Centralized policy management
 
-Define organization-wide policies that enforce security baselines across all repositories:
+For example, a team may restrict reads of project credential folders and
+require deployment to happen outside developer sessions.
 
 ```json
 {
   "permissions": {
-    "deny": [
-      "Bash(rm -rf *)",
-      "Bash(curl * | bash)",
-      "Bash(wget * | bash)"
-    ]
-  },
-  "mcpServers": {
-    "allowlist": ["@modelcontextprotocol/*", "@your-org/*"],
-    "blockUnlisted": true
-  },
-  "flags": {
-    "blockDangerouslySkipPermissions": true,
-    "requirePlanMode": false
+    "deny": ["Read(./credentials/**)", "Read(./.env)", "Edit(./credentials/**)"]
   }
 }
 ```
 
 ### Policy distribution
 
-Distribute enterprise settings through your existing configuration management:
-
-- **MDM / endpoint management** -- Push `~/.claude/enterprise-settings.json` via Jamf, Intune, or similar
-- **Login scripts** -- Copy enterprise config on shell initialization
-- **Container images** -- Bake enterprise settings into your development container base images
-- **Dotfiles repo** -- Include in your organization's standard dotfiles distribution
+Use an administrator-controlled channel supported on the target operating
+system. Test effective restrictions with synthetic data. Pair file rules
+with least-privilege service identities and a separate deployment environment.
 
 ### Change management
 
@@ -132,8 +112,8 @@ Create starter templates that include pre-configured Claude Code settings:
 ```
 org-service-template/
   CLAUDE.md                    # Standard service conventions
-  .claude/settings.json        # Approved permissions and MCP servers
-  .claudeignore                # Standard ignore patterns
+  .mcp.json                   # Reviewed project integrations
+  .claude/settings.json       # Shared permission rules
 ```
 
 When teams create new repositories from the template, they get a working Claude Code setup from the first commit.
@@ -156,7 +136,9 @@ jobs:
           # Check that required settings exist
           jq -e '.permissions.deny' .claude/settings.json
           # Check that blocked MCP servers are not present
-          ! jq -e '.mcpServers["blocked-server"]' .claude/settings.json
+          if [ -f .mcp.json ]; then
+            jq -e '.mcpServers | has("blocked-server") | not' .mcp.json
+          fi
           # Verify CLAUDE.md exists
           test -f CLAUDE.md
 ```
@@ -165,24 +147,19 @@ jobs:
 
 ### Self-service setup
 
-Minimize manual onboarding steps by automating the environment:
+Use the approved package channel and centrally managed policy. Verify the
+installed version and effective permissions on one test machine first.
 
 ```bash
 #!/bin/bash
 # onboard-claude-code.sh -- run once per developer machine
 set -euo pipefail
 
-# Install Claude Code
-npm install -g @anthropic-ai/claude-code
-
-# Apply enterprise settings
-mkdir -p ~/.claude
-curl -s https://internal.company.com/claude/enterprise-settings.json \
-  > ~/.claude/enterprise-settings.json
-
+# Install Claude Code through the organization package manager.
+# Apply enterprise settings through the managed policy service.
 # Verify setup
-claude -p "echo 'Claude Code is configured correctly'" \
-  --max-turns 1 2>/dev/null && echo "Setup complete." || echo "Setup failed."
+claude --version
+claude doctor
 ```
 
 ### Training and documentation
@@ -204,24 +181,14 @@ Track adoption and usage across the organization:
 
 ### Audit logging with hooks
 
-Configure PostToolUse hooks that log every Claude Code action to your audit system:
-
-```json
-{
-  "hooks": {
-    "PostToolUse": [
-      {
-        "command": "bash -c 'echo \"{\\\"tool\\\": \\\"$TOOL_NAME\\\", \\\"timestamp\\\": \\\"$(date -u +%Y-%m-%dT%H:%M:%SZ)\\\", \\\"user\\\": \\\"$USER\\\"}\" >> /var/log/claude-audit.jsonl'"
-      }
-    ]
-  }
-}
-```
+Use the [minimal audit handler](../examples/hook-scripts.md) as a starting
+point. A local PostToolUse event only records a subset of activity.
+Choose the retention period and approved destination before recording events.
 
 ### Data residency
 
 - Verify that your Anthropic API region matches your data residency requirements
-- Use `.claudeignore` to prevent sensitive files from entering the context window
+- Keep credentials outside the workspace and verify managed file restrictions.
 - Review MCP server data flows to ensure no data leaves approved boundaries
 
 ### Incident response
@@ -240,3 +207,6 @@ When a security incident involves Claude Code:
 - [Security Practices](security-practices.md) -- Secrets management and safe permission patterns
 - [Permission Modes](permission-modes.md) -- Understanding permission levels
 - [CI and Automation](ci-and-automation.md) -- Running Claude Code in pipelines
+
+<!-- Muhammad Usman | GitHub MuhammadUsmanGM | 0x4D756861 -->
+<!-- MUGM-A2D9-73BE-C618 -->

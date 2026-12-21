@@ -45,14 +45,13 @@ Claude Code merges settings from multiple levels. Understanding the precedence o
 | Level | Location | Committed? | Scope | Examples |
 |---|---|---|---|---|
 | Enterprise | Managed by organization admin | N/A | All users in org | Allowed MCP servers, enforced permission modes |
-| Project | `.claude/settings.json` | Yes | All users on this repo | Tool allowlists, project-specific MCP servers |
-| User | `~/.claude/settings.json` | No | Only you, all projects | Personal MCP servers, default preferences |
+| Local | `.claude/settings.local.json` | No | One checkout | Personal exceptions |
+| Project | `.claude/settings.json` | Yes | Shared project | Permissions and hooks |
+| User | `~/.claude/settings.json` | No | Individual | Personal preferences |
 
-**Precedence order: Enterprise > Project > User.**
-
-Enterprise policies always win. Project settings override user settings for that repository. User settings apply as defaults when no higher-level setting exists.
-
-This means if an enterprise policy restricts an MCP server, no project or user setting can override that restriction. Plan your configuration accordingly.
+CLI options can override ordinary settings. Managed policies have higher
+precedence. Check effective rules in `/permissions` and use `.mcp.json` for
+project MCP registration.
 
 ## Standardizing Tool Allowlists
 
@@ -84,10 +83,7 @@ This configuration lets Claude Code edit files and run common development comman
 
 When your project is properly configured, onboarding is straightforward:
 
-1. **Install Claude Code**
-   ```bash
-   npm install -g @anthropic-ai/claude-code
-   ```
+1. Follow [Getting Started](getting-started.md) using the team installation channel.
 
 2. **Authenticate**
    ```bash
@@ -134,7 +130,7 @@ Enterprise settings are distributed through your organization's admin tooling an
 - Allow only internally-hosted MCP servers
 - Require PostToolUse audit hooks on all repositories
 - Block `--dangerously-skip-permissions` globally
-- Enforce a standard `.claudeignore` template
+- Review shared file deny rules when adding services.
 
 ## Tips for Consistency
 
@@ -142,7 +138,7 @@ Enterprise settings are distributed through your organization's admin tooling an
 - **Pin MCP server versions.** Specify exact versions in your MCP configuration to prevent unexpected behavior from upstream updates.
 - **Document custom tools in CLAUDE.md.** If your project uses custom MCP servers or specialized scripts, describe them in `CLAUDE.md` so Claude knows when and how to use them.
 - **Regular CLAUDE.md reviews.** Add `CLAUDE.md` review to your team's periodic processes (sprint retros, quarterly reviews). As the project evolves, the instructions should evolve with it.
-- **Use `.claudeignore` consistently.** Maintain a shared `.claudeignore` that covers common sensitive patterns. Review it alongside `.gitignore` updates.
+- **Test file permissions.** Verify access with dummy data after changing the shared settings.
 - **Test your configuration.** After changing settings or `CLAUDE.md`, have a team member run a standard prompt to verify the experience is consistent.
 
 ## See Also
@@ -152,3 +148,7 @@ Enterprise settings are distributed through your organization's admin tooling an
 - [MCP Servers](mcp-servers.md) -- configuring external tool integrations
 - [Enterprise Patterns](enterprise-patterns.md) -- scaling Claude Code across large organizations
 - [Security Practices](security-practices.md) -- protecting secrets and auditing actions
+- [Memory and Rules](memory-and-rules.md) — Scope instructions by path and review learned project facts
+
+<!-- Muhammad Usman | GitHub MuhammadUsmanGM | 0x4D756861 -->
+<!-- MUGM-A2D9-73BE-C618 -->

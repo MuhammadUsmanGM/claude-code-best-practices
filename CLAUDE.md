@@ -4,15 +4,15 @@ This repository is a **documentation wiki** about Claude Code. It is also a
 dogfood: the `.claude/` directory and this file show how we use Claude Code on
 the very repo that teaches Claude Code. Read this before making changes.
 
-## What this repo is
+## Architecture
 
 - Markdown guides in `guides/`, stack-specific CLAUDE.md examples in
   `examples/`, shell tools in `tools/`, plugins in `plugins/`, whole-project
   starter kits in `starters/`.
 - No application code. No build step. No package manager for the content
   itself (mkdocs-material is used only to render the published site).
-- Quality gates are enforced in CI: `shellcheck`, `markdownlint`, a link
-  checker, and `tools/lint-claude-md.sh` against every template.
+- Check templates, hooks, shell scripts, Markdown, links and site navigation.
+  The offline regression suite uses a simulated CLI. Paid benchmarks are manual.
 
 ## Commands
 
@@ -32,20 +32,14 @@ tools. All of them run locally from the repo root.
   shellcheck gate CI runs.
 - `markdownlint '**/*.md' --config .markdownlint.json --ignore-path .markdownlintignore`
   — run the same markdownlint gate CI runs.
-- `mkdocs serve` — preview the site locally (needs `pip install -r requirements-docs.txt`).
+- After installing `requirements-docs.txt`, run `python tools/prepare-docs.py`
+  with a fresh docs directory, then `mkdocs serve` or `mkdocs build --strict`.
 
 ## Testing
 
-The repo has no runtime tests. Correctness is enforced through the four CI
-gates — each is the "test" for a specific class of error:
-
-- `shellcheck.yml` catches shell bugs before merge.
-- `markdownlint.yml` catches markdown structural errors.
-- `links.yml` catches broken internal and external links.
-- `lint-claude-md.yml` catches CLAUDE.md structural errors in every template.
-
-Before opening a PR, run the repo-local `/lint-docs` skill (or the four
-commands it wraps) and confirm all checks pass.
+Run `bash tools/test.sh` for behavioral checks and `python tools/validate.py`
+for content and configuration checks. Use the local `/lint-docs` skill for
+ShellCheck and Markdownlint. CI also checks remote links and builds the site.
 
 ## How to help here
 
@@ -66,10 +60,8 @@ commands it wraps) and confirm all checks pass.
 - Direct, second-person ("you"). No filler, no hedging, no "in this guide we
   will explore." Lead with the answer.
 - Tables for comparisons and option references. Bullets for lists.
-- Prefer published numbers over adjectives. "~25% of Opus cost" beats "much
-  cheaper." If you don't have the number, say so — don't invent one.
-- No emojis in guide content. The only exceptions are the status markers
-  already used in `guides/benchmarks.md` tables (✅ ⚠️ ❌).
+- Cite measured results with the fixture and date. Identify estimates.
+- No emojis in guide content.
 
 ## Shell scripts
 
@@ -87,7 +79,7 @@ commands it wraps) and confirm all checks pass.
 - A skill is a single `SKILL.md` with YAML frontmatter (`name`, `description`,
   `allowed-tools`). The `description` is how Claude decides when to invoke it —
   be specific about *when* it applies, not just *what* it does.
-- A plugin is a directory with `plugin.json`, optional `skills/`, optional
+- A plugin is a directory with `.claude-plugin/plugin.json`, optional `skills/`, optional
   `hooks/`. See `plugins/commit-helper/` as the reference implementation.
 - Never include `Co-Authored-By` lines in generated commits unless the user
   asks. Never `git push` from a skill.
@@ -101,12 +93,11 @@ commands it wraps) and confirm all checks pass.
 
 ## Benchmarks
 
-- Numbers in `guides/benchmarks.md` are representative. When you rerun them,
-  update the "Last run" line and the tables together — don't partially update.
-- `tools/benchmark.sh` is the source of truth for reproducibility. Update it
-  first if the methodology changes, then regenerate the guide's tables.
+- Only report a pass when an independent acceptance check succeeds.
+- Record the fixture, model, CLI version and checker alongside each CSV.
+- Keep live runs manual. Use the simulated CLI for routine regression tests.
 
-## What to avoid
+## Do NOT
 
 - Adding dependencies. This repo has no `package.json`, no `requirements.txt`,
   and that's intentional — everything runs with bash + common Unix tools.
@@ -121,3 +112,6 @@ commands it wraps) and confirm all checks pass.
 - [README.md](README.md) — index of guides, examples, and tools
 - [.claude/README.md](.claude/README.md) — how the dogfooded Claude Code
   setup for this repo is wired
+
+<!-- Muhammad Usman | GitHub MuhammadUsmanGM | 0x4D756861 -->
+<!-- MUGM-A2D9-73BE-C618 -->

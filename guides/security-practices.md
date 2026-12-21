@@ -46,37 +46,41 @@ GITHUB_TOKEN=ghp_a1b2c3d4e5f6g7h8i9j0realtoken
 DATABASE_URL=postgres://user:pass@localhost/mydb
 ```
 
-## The .claudeignore File
+## Exclude sensitive files
 
-The `.claudeignore` file tells Claude Code which files and directories to skip entirely. It uses the same syntax as `.gitignore` and should be placed at your project root.
+Claude Code ignores `.claudeignore`. Merge the following rules into the existing
+`permissions.deny` list in project-level `.claude/settings.json`. Keep any
+stricter rules already present.
 
-Claude Code will not read, index, or reference any file that matches a pattern in `.claudeignore`. This is your primary tool for keeping sensitive files out of the context window.
-
-**Example `.claudeignore`:**
-
+```json
+{
+  "permissions": {
+    "deny": [
+      "Read(./.env)", "Read(./.env.*)", "Read(./secrets/**)",
+      "Read(./credentials/**)", "Read(./**/*.pem)", "Read(./**/*.key)",
+      "Edit(./.env)", "Edit(./.env.*)", "Edit(./secrets/**)"
+    ]
+  }
+}
 ```
-.env
-.env.*
-credentials/
-*.pem
-*.key
-secrets.yaml
-node_modules/
-```
 
-Place this file at the root of your repository alongside `CLAUDE.md`. It applies recursively to subdirectories. Use it liberally -- there is no cost to ignoring files that Claude does not need.
+Check the effective rules with `/permissions`. Try a fake marker in a disposable
+project first. These rules cover built-in file tools. Shell programs, hooks
+and MCP servers can have independent access. Keep real credentials out of the
+workspace and use an isolated environment with scoped credentials for automation.
+See [Anthropic's file permission rules](https://code.claude.com/docs/en/permissions).
 
 ## What NOT to Expose to Claude
 
-Even with `.claudeignore` in place, be deliberate about what data enters your Claude Code sessions.
+Review tool output before sharing a transcript.
 
 | Data Type | Risk | Mitigation |
 |---|---|---|
-| API keys / tokens | Leakage into context, accidental commit | `.env` + `.claudeignore` + `.gitignore` |
+| API keys / tokens | Leakage into context, accidental commit | `.env` + file deny rules + `.gitignore` |
 | Database credentials | Unauthorized access to data stores | Environment variables, vault references |
 | PII / customer data | Privacy violations, regulatory exposure | Use anonymized seed data for development |
 | Production configs | Accidental changes to live systems | Separate prod configs, restrict file access |
-| Private keys / certificates | Complete compromise of encrypted channels | Store outside repo, use `.claudeignore` |
+| Private keys / certificates | Complete compromise of encrypted channels | Store outside repo, restrict access with OS permissions |
 
 ## Safe Permission Patterns
 
@@ -94,7 +98,7 @@ Apply the principle of least privilege when configuring Claude Code permissions.
 
 **Key rules:**
 
-- Allowlist only safe, read-only, or idempotent commands like `npm test`, `npm run lint`, and `tsc --noEmit`.
+- Review the actual script and its dependencies before preapproving a test or lint command.
 - Never use `--dangerously-skip-permissions` on repositories that contain production code, secrets, or infrastructure definitions.
 - Review your `.claude/settings.json` allowlist periodically to remove stale entries.
 - When in doubt, keep the default prompt-per-action mode -- the small friction is worth the safety.
@@ -149,9 +153,9 @@ git diff HEAD~1
 ## Security Checklist
 
 - [ ] All secrets are in `.env` files, never in `CLAUDE.md` or committed configs
-- [ ] `.env` and credential files are listed in both `.gitignore` and `.claudeignore`
+- [ ] Ignore credential files in Git and test file deny rules with dummy data.
 - [ ] MCP server configs reference environment variables, not literal tokens
-- [ ] `.claudeignore` covers sensitive directories (`credentials/`, `*.pem`, `*.key`)
+- [ ] Check shell, hook and MCP access separately.
 - [ ] Permission mode is appropriate for the repository's sensitivity level
 - [ ] Tool allowlist includes only safe, reviewed commands
 - [ ] `--dangerously-skip-permissions` is never used on production repos
@@ -168,3 +172,7 @@ git diff HEAD~1
 - [Enterprise Patterns](enterprise-patterns.md) -- governance and compliance at org scale
 - [Hooks](hooks.md) -- setting up audit logging with PostToolUse hooks
 - [Auto Mode](auto-mode.md) -- classifier approvals and per-command sandbox domains
+- [Sandboxing](sandboxing.md) — Verify filesystem limits using harmless markers
+
+<!-- Muhammad Usman | GitHub MuhammadUsmanGM | 0x4D756861 -->
+<!-- MUGM-A2D9-73BE-C618 -->

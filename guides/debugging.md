@@ -149,3 +149,7 @@ claude "This query returns wrong results after we added the soft-delete column. 
 - [Testing Workflows](testing-workflows.md) -- Writing tests to verify fixes and prevent regressions
 - [Prompt Tips](prompt-tips.md) -- Crafting effective prompts for debugging sessions
 - [Context Management](context-management.md) -- Keeping debugging sessions focused
+- [Legacy Debugging](legacy-debugging.md) — Investigate a production retry incident using a sanitized fixture
+
+<!-- Muhammad Usman | GitHub MuhammadUsmanGM | 0x4D756861 -->
+<!-- MUGM-A2D9-73BE-C618 -->

@@ -4,15 +4,24 @@ Claude Code consumes tokens with every interaction. Understanding how token usag
 
 ## Understanding Token Usage
 
-Every message you send and every response Claude generates costs tokens. But the biggest driver of cost is **context size** — the accumulated conversation history that gets sent with each new message. As your conversation grows, each exchange becomes more expensive.
+Subscription allowances and API bills are different. For API estimates, multiply
+each token category by its own rate. Include cache writes, cache reads and any
+tool charges. For subscription use, check the usage display for your plan.
 
-**Opus 4.8 supports a 1M token context window** by default on Max, Team, and Enterprise plans. This lets you sustain much longer sessions when using Opus, which is great for productivity but means a single extended session can accumulate significant cost if you are not mindful. Sonnet and Haiku have smaller context windows, so context management is even more important with those models.
+### Example API rates
 
-Key cost factors:
-- **Conversation length** — longer sessions mean more tokens per message (a 500K-token Opus session sends 500K tokens with every new exchange)
-- **File reads** — every file Claude reads adds to the context
-- **Tool output** — command results, search results, and file contents all count
-- **Model choice** — Opus costs more than Sonnet, which costs more than Haiku
+USD per million tokens, standard uncached traffic, checked 21 December 2026.
+These named examples match the cost estimator. A moving alias may select another model.
+
+| Model | Input | Output |
+| --- | ---: | ---: |
+| Haiku 4.5 | $1 | $5 |
+| Sonnet 4.6 | $3 | $15 |
+| Opus 4.8 | $5 | $25 |
+
+For example, 20,000 input and 3,000 output tokens on Sonnet 4.6 cost
+$0.060 + $0.045 = $0.105 before other charges. Check [current API prices](https://platform.claude.com/docs/en/about-claude/pricing)
+and [provider model mappings](https://code.claude.com/docs/en/model-config) before budgeting.
 
 ## Track Your Actual Spend
 
@@ -44,35 +53,19 @@ Pick the cheapest model that gets the job done:
 | Feature implementation, code review, tests | Sonnet | Best balance of quality and cost |
 | Complex multi-file refactors, subtle bugs, architecture | Opus | Worth the premium for hard problems |
 
-Switch models mid-session with `/model`:
+Check `/model` for the models available in your session. Compare the total
+cost of a passing solution including retries.
 
-```
-/model claude-haiku-4-5-20251001    # Drop to Haiku for simple tasks
-/model claude-sonnet-4-6            # Back to Sonnet for real work
-/model claude-opus-4-7              # Upgrade for the hard part
-```
+## Compact between milestones
 
-Most developers find that **80% of their work is Sonnet-appropriate.** Reserve Opus for the 10-20% that actually needs it.
+Record the last passing test and any unresolved decisions before compaction.
 
-## Use /compact — Your Biggest Cost Lever
-
-The `/compact` command summarizes your conversation history, dramatically reducing context size. This is the single most effective cost-saving habit.
-
-```
-# Compact with default summary
-/compact
-
-# Compact with a specific focus
-/compact focus on the authentication refactor
+```text
+/compact Keep the API contract, failing test names and outstanding migration risks.
 ```
 
-**When to compact:**
-- After completing a sub-task before moving to the next one
-- When you notice responses slowing down
-- When `/cost` shows context growing beyond 200K tokens and you are doing routine work
-- Before starting a new line of work in the same session
-
-**What it saves:** A long Opus session can accumulate 300K-500K tokens of context. Compacting cuts this to 5-10K, meaning every subsequent message costs a fraction of what it would otherwise. With Opus 4.8's 1M token window on Max/Team/Enterprise, you will not _need_ to compact to avoid hitting the ceiling -- but you should still compact to **control costs**. A message at 500K context costs 50x more than one at 10K context. On Sonnet and Haiku, compacting also helps avoid hitting their smaller context limits.
+Inspect `/context` afterwards. Actual savings depend on cache reuse and how much
+information the next step has to reload.
 
 ## One Task Per Session
 
@@ -125,15 +118,11 @@ How you write prompts affects how many tokens Claude uses exploring and respondi
 
 **Use CLAUDE.md to avoid repeating context** — instructions in CLAUDE.md are loaded once rather than typed every session. See [CLAUDE.md Guide](claude-md-guide.md).
 
-## Daily Spend Patterns
+## Measure a representative week
 
-To get a feel for realistic usage, track your own spend for a week. Most developers fall into one of these patterns:
-
-- **Light usage** (exploration, questions, small fixes): primarily Haiku/Sonnet, low context accumulation
-- **Moderate usage** (feature development, code review): Sonnet with occasional Opus, regular compacting
-- **Heavy usage** (full-day pair programming, large refactors): mixed models, aggressive compacting, multiple sessions
-
-The key variable is not which model you use — it is **how long your conversations get**. A 50-message Sonnet session costs more than a 5-message Opus session.
+Separate interactive work from automated jobs. Group API usage by workflow
+and divide each total by accepted changes. Investigate expensive retries before
+changing the default model for everyone.
 
 ## Cost Reduction Checklist
 
@@ -157,3 +146,6 @@ The key variable is not which model you use — it is **how long your conversati
 - [Common Mistakes](common-mistakes.md) — Anti-patterns that waste tokens
 - [Goal Mode](goal-mode.md) — Watching token spend in unsupervised `/goal` loops
 - [Agent View](agent-view.md) — Find the session that ate your budget
+
+<!-- Muhammad Usman | GitHub MuhammadUsmanGM | 0x4D756861 -->
+<!-- MUGM-A2D9-73BE-C618 -->

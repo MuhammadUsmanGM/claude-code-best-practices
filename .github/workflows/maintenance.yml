@@ -1,0 +1,50 @@
+name: maintenance
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '21 7 * * 1'
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements-docs.txt
+      - run: sudo apt-get update && sudo apt-get install -y jq bc bsdextrautils
+      - run: bash tools/test.sh
+      - run: python tools/validate.py
+
+  upstream:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('node:fs')
+            const policy = JSON.parse(fs.readFileSync('maintenance/review.json', 'utf8'))
+            const {data} = await github.rest.repos.getLatestRelease({owner: 'anthropics', repo: 'claude-code'})
+            if (data.tag_name !== policy.observedRelease) {
+              core.setFailed('Review Claude Code release ' + data.tag_name + ' and update maintenance/review.json after checking affected examples.')
+            }
+            if (Date.now() - Date.parse(policy.checked) > 90 * 86400000) {
+              core.setFailed('Recheck model IDs, example prices and command examples.')
+            }
+
+# Muhammad Usman | GitHub MuhammadUsmanGM | 0x4D756861
+# MUGM-A2D9-73BE-C618

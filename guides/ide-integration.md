@@ -59,8 +59,8 @@ Claude Code is a CLI tool at its core. You can use it effectively from any termi
 ### Setup
 
 ```bash
-# Install globally
-npm install -g @anthropic-ai/claude-code
+# Install globally using your approved channel, then verify it
+claude --version
 
 # Run in your project directory
 cd your-project
@@ -120,3 +120,6 @@ The most productive workflow uses both Claude Code and your IDE's built-in featu
 - [Context Management](context-management.md) — Managing context effectively in IDE panels
 - [Hooks](hooks.md) — Auto-formatting and linting alongside IDE features
 - [MCP Servers](mcp-servers.md) — Adding tools that work across all IDE setups
+
+<!-- Muhammad Usman | GitHub MuhammadUsmanGM | 0x4D756861 -->
+<!-- MUGM-A2D9-73BE-C618 -->

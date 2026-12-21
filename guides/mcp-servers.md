@@ -14,108 +14,47 @@ Key concepts:
 
 ## Configuring MCP Servers
 
-MCP servers are configured in `.claude/settings.json` at the project level or `~/.claude/settings.json` globally:
+Use `.mcp.json` at the project root for shared servers. User and local
+definitions are stored in `~/.claude.json`. Check the [MCP reference](https://code.claude.com/docs/en/mcp)
+for current transports, scopes and approval behavior.
 
 ```json
 {
   "mcpServers": {
-    "filesystem": {
-      "command": "npx",
-      "args": ["-y", "@modelcontextprotocol/server-filesystem", "/path/to/allowed/dir"],
-      "env": {}
-    },
-    "github": {
-      "command": "npx",
-      "args": ["-y", "@modelcontextprotocol/server-github"],
-      "env": {
-        "GITHUB_PERSONAL_ACCESS_TOKEN": "ghp_xxxxxxxxxxxx"
-      }
+    "catalog": {
+      "type": "http",
+      "url": "${CATALOG_MCP_URL}"
     }
   }
 }
 ```
 
-Each entry specifies:
+Set the URL to an approved endpoint for your environment. Keep credentials out
+of version control. Verify the server identity and available operations in
+`/mcp` before granting access.
 
-- **command** — The executable to run
-- **args** — Arguments passed to the command
-- **env** — Environment variables the server needs (API keys, tokens, etc.)
+## Choose the smallest integration
 
-After updating the configuration, restart Claude Code for changes to take effect.
+| Task | Capability to request | Leave out |
+| --- | --- | --- |
+| Triage an issue | Read the named repository | Write access and organization administration |
+| Inspect a schema | Read approved metadata | Production customer rows |
+| Debug a trace | Fetch redacted events | Full request and response bodies |
+| Search local files | Read the selected directory | Home directory and credential stores |
 
-## Popular MCP Servers
-
-### Filesystem Server
-
-Provides sandboxed file access to specific directories. Useful for giving Claude access to directories outside the project root.
-
-```json
-"filesystem": {
-  "command": "npx",
-  "args": ["-y", "@modelcontextprotocol/server-filesystem", "/data/shared"]
-}
-```
-
-### GitHub Server
-
-Enables creating issues, reading pull requests, managing repositories, and other GitHub operations beyond what the built-in `gh` CLI offers.
-
-### PostgreSQL Server
-
-Gives Claude read access to query your database schema and data. Useful for debugging data issues or generating queries.
-
-```json
-"postgres": {
-  "command": "npx",
-  "args": ["-y", "@modelcontextprotocol/server-postgres"],
-  "env": {
-    "POSTGRES_CONNECTION_STRING": "postgresql://user:pass@localhost:5432/mydb"
-  }
-}
-```
-
-### Other Notable Servers
-
-- **Slack** — Read and send messages in Slack channels
-- **Puppeteer** — Browser automation and web scraping
-- **Memory** — Persistent key-value storage across sessions
-- **Brave Search** — Web search capabilities
-
-Find more servers at the MCP servers repository and community listings.
+For local processes, review the executable and lock its dependencies. A server
+launched under your account can inherit more access than its tool descriptions
+suggest. For remote integrations, check what input leaves the machine.
 
 ## Creating Custom MCP Servers
 
-You can build your own MCP server for project-specific tooling. A minimal server in TypeScript:
+Start with a small interface and a deterministic fixture. For example, expose
+a lookup that returns a service owner from an approved catalog. Limit the result
+to the fields the caller needs. Reject unknown service names with a structured
+error. Keep operational logs off stdout for stdio servers.
 
-```typescript
-import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
-import { z } from "zod";
-
-const server = new McpServer({ name: "my-tools", version: "1.0.0" });
-
-server.tool(
-  "lookup_user",
-  "Find a user by email address",
-  { email: z.string().email() },
-  async ({ email }) => {
-    const user = await db.users.findByEmail(email);
-    return { content: [{ type: "text", text: JSON.stringify(user) }] };
-  }
-);
-
-const transport = new StdioServerTransport();
-await server.connect(transport);
-```
-
-Register it in your project settings:
-
-```json
-"my-tools": {
-  "command": "npx",
-  "args": ["tsx", "./tools/my-server.ts"]
-}
-```
+See [building custom servers](building-custom-mcp-servers.md) for implementation
+and [configuration examples](../examples/mcp-configs.md) for registration.
 
 ## Handling Large Tool Results
 
@@ -152,97 +91,17 @@ Common problems and solutions:
 
 Enable verbose logging by running Claude Code with `--mcp-debug` to see the full MCP communication.
 
-## Recommended Servers for SaaS Development
+## Review before enabling a server
 
-These are high-value MCP servers that most development teams benefit from. Install the ones that match your stack.
-
-### GitHub — PR and Issue Management
-
-Manage pull requests, issues, and code review without leaving your terminal:
-
-```json
-"github": {
-  "command": "npx",
-  "args": ["-y", "@modelcontextprotocol/server-github"],
-  "env": {
-    "GITHUB_PERSONAL_ACCESS_TOKEN": "ghp_xxxxxxxxxxxx"
-  }
-}
-```
-
-Use cases: create PRs from Claude's changes, review PRs inline, triage issues, check CI status.
-
-### PostgreSQL — Schema Exploration and Queries
-
-Give Claude read access to your database for debugging data issues and generating queries:
-
-```json
-"postgres": {
-  "command": "npx",
-  "args": ["-y", "@modelcontextprotocol/server-postgres"],
-  "env": {
-    "POSTGRES_CONNECTION_STRING": "postgresql://user:pass@localhost:5432/mydb"
-  }
-}
-```
-
-Use cases: explore schema, debug bad data, write and test complex queries, verify migrations.
-
-### Linear — Sync Code to Tickets
-
-Connect code changes to your project management workflow:
-
-```json
-"linear": {
-  "command": "npx",
-  "args": ["-y", "@agentic/linear-mcp"],
-  "env": {
-    "LINEAR_API_KEY": "lin_api_xxxxxxxxxxxx"
-  }
-}
-```
-
-Use cases: reference ticket context in prompts, auto-update ticket status, pull acceptance criteria into Claude's context.
-
-### Sentry — Error Monitoring
-
-Pull real production errors into your debugging sessions:
-
-```json
-"sentry": {
-  "command": "npx",
-  "args": ["-y", "@sentry/mcp-server"],
-  "env": {
-    "SENTRY_AUTH_TOKEN": "sntrys_xxxxxxxxxxxx"
-  }
-}
-```
-
-Use cases: fetch the latest errors, get stack traces with context, correlate errors with recent deploys.
-
-### Brave Search — Web Search
-
-Give Claude the ability to search the web for documentation, error messages, and library references:
-
-```json
-"brave-search": {
-  "command": "npx",
-  "args": ["-y", "@modelcontextprotocol/server-brave-search"],
-  "env": {
-    "BRAVE_API_KEY": "BSA_xxxxxxxxxxxx"
-  }
-}
-```
-
-Use cases: look up library APIs, find solutions to obscure errors, check latest documentation.
-
-### Finding More Servers
-
-For a comprehensive directory of community MCP servers, see the [Awesome MCP Servers](https://github.com/punkpeye/awesome-mcp-servers) repository. Evaluate third-party servers carefully before installing — they run with your user permissions.
+1. Identify who publishes and operates it.
+2. Inspect requested scopes and the effective identity of the process.
+3. Test a known, synthetic record in an isolated environment.
+4. Test a forbidden action and confirm it is denied by the service.
+5. Document how to revoke access and remove the integration.
 
 ## Security Considerations
 
-- Never commit API keys or tokens in `.claude/settings.json`. Use environment variable references or a separate `.env` file.
+- Never commit API keys or tokens in `.mcp.json`. Use environment variable references or a separate `.env` file.
 - Scope filesystem access to the minimum directories needed.
 - Review third-party MCP servers before installing — they run with your user permissions.
 - Use project-level settings for project-specific servers and global settings only for universally useful tools.
@@ -255,4 +114,7 @@ For a comprehensive directory of community MCP servers, see the [Awesome MCP Ser
 - [CLAUDE.md Guide](claude-md-guide.md) — Documenting MCP tools for your team
 - [Building Custom MCP Servers](building-custom-mcp-servers.md) -- Full guide to designing and building your own MCP servers
 - [Security Practices](security-practices.md) -- Keeping MCP credentials safe
-- [MCP Config Examples](../examples/mcp-configs.md) -- Ready-to-use server configurations
+- [MCP Config Examples](../examples/mcp-configs.md) -- Project registration examples
+
+<!-- Muhammad Usman | GitHub MuhammadUsmanGM | 0x4D756861 -->
+<!-- MUGM-A2D9-73BE-C618 -->

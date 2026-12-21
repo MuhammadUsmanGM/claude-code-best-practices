@@ -38,7 +38,7 @@ body:
     id: claude-code-version
     attributes:
       label: Claude Code version (if relevant)
-      placeholder: "v2.1.272"
+      placeholder: "Paste the output of claude --version"
 
   - type: checkboxes
     id: check
@@ -49,3 +49,6 @@ body:
           required: true
         - label: This is about *this wiki*, not Claude Code itself. (Product bugs go to the [Claude Code tracker](https://github.com/anthropics/claude-code/issues).)
           required: true
+
+# Muhammad Usman | GitHub MuhammadUsmanGM | 0x4D756861
+# MUGM-A2D9-73BE-C618

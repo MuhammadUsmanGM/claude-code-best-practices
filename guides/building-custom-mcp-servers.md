@@ -137,7 +137,7 @@ pip install mcp httpx
 
 ## Registering Your Server
 
-Add the server to `.claude/settings.json`:
+Add the server to `.mcp.json`:
 
 ```json
 {
@@ -312,3 +312,6 @@ assert(result.content[0].text.includes("status"));
 - [MCP Config Examples](../examples/mcp-configs.md) -- Ready-to-use server configurations
 - [Hooks](hooks.md) -- Another way to extend Claude Code behavior
 - [Security Practices](security-practices.md) -- Keeping credentials safe
+
+<!-- Muhammad Usman | GitHub MuhammadUsmanGM | 0x4D756861 -->
+<!-- MUGM-A2D9-73BE-C618 -->

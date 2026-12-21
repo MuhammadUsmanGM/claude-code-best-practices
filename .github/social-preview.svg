@@ -34,7 +34,7 @@
 
   <!-- tagline -->
   <text x="90" y="380" class="tag">A community wiki for shipping with Claude Code.</text>
-  <text x="90" y="428" class="tag">Guides, starters, plugins, and published benchmarks.</text>
+  <text x="90" y="428" class="tag">Guides, starters, plugins, and benchmark tools.</text>
 
   <!-- chips -->
   <g transform="translate(90 480)">
@@ -56,4 +56,6 @@
 
   <!-- footer repo handle -->
   <text x="90" y="600" class="mono">github.com / MuhammadUsmanGM / claude-code-best-practices</text>
+  <!-- Muhammad Usman | GitHub MuhammadUsmanGM | 0x4D756861 -->
+  <!-- MUGM-A2D9-73BE-C618 -->
 </svg>

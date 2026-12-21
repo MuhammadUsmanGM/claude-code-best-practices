@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Stop hook. Runs the project's test command after Claude finishes a turn and
-# surfaces pass/fail to the next turn. Skips if the repo has no tests or if a
+# surfaces pass/fail in local output. Skips if the repo has no tests or if a
 # previous invocation set CLAUDE_SKIP_TESTS=1 in the user's shell.
 set -euo pipefail
 
@@ -44,3 +44,6 @@ else
   # Exit 0 so we don't trap Claude in a loop; the output itself signals failure.
   exit 0
 fi
+
+# Muhammad Usman | GitHub MuhammadUsmanGM | 0x4D756861
+# MUGM-A2D9-73BE-C618

@@ -28,10 +28,11 @@ if [ ${#csvs[@]} -eq 0 ]; then
   cat > "$OUT" <<'EOF'
 # Benchmarks — latest
 
-No benchmark runs yet. The nightly workflow will populate
-`benchmarks/history/YYYY-MM-DD.csv` and this file will regenerate automatically.
+No recorded runs. The workflow is manual and keeps results as artifacts.
+See the [benchmark guide](../guides/benchmarks.md) for a checked task and local history instructions.
 
-Run locally: `bash tools/benchmark.sh --models sonnet-4.6 --out benchmarks/history/$(date +%Y-%m-%d).csv`.
+<!-- Muhammad Usman | GitHub MuhammadUsmanGM | 0x4D756861 -->
+<!-- MUGM-A2D9-73BE-C618 -->
 EOF
   echo "No CSVs in $HISTORY_DIR — wrote placeholder to $OUT"
   exit 0
@@ -72,10 +73,13 @@ median() {
   echo "| task | model | plan | input | output | duration (s) | cost (USD) | outcome |"
   echo "|------|-------|------|------:|-------:|-------------:|-----------:|---------|"
   tail -n +2 "$latest_csv" | awk -F, '{
-    printf "| %s | %s | %s | %s | %s | %s | $%s | %s |\n", $1,$2,$4,$5,$6,$7,$8,$9
+    if ($8!="NA") $8="$" $8
+    printf "| %s | %s | %s | %s | %s | %s | %s | %s |\n", $1,$2,$4,$5,$6,$7,$8,$9
   }'
   echo
   echo "## $trend_window-run trend (median per task × model)"
+  echo
+  echo "Includes non-plan rows with complete usage and cost data. CLI errors are excluded."
   echo
   echo "| task | model | median input | median output | median duration (s) | median cost (USD) | runs |"
   echo "|------|-------|-------------:|--------------:|--------------------:|------------------:|-----:|"
@@ -84,7 +88,7 @@ median() {
   tmp="$(mktemp)"
   trap 'rm -f "$tmp"' EXIT
   for f in "${trend_csvs[@]}"; do
-    tail -n +2 "$f" | awk -F, '$4==0 { print $1","$2","$5","$6","$7","$8 }' >> "$tmp"
+    tail -n +2 "$f" | awk -F, '$4==0 && $9!="error" && $5!="NA" && $6!="NA" && $8!="NA" { print $1","$2","$5","$6","$7","$8 }' >> "$tmp"
   done
 
   # Sort and group.
@@ -116,7 +120,7 @@ median() {
       # insertion sort (counts are small)
       for (i=2; i<=count; i++) {
         tmp = sorted[i]; j = i-1
-        while (j>=1 && sorted[j] > tmp) { sorted[j+1] = sorted[j]; j-- }
+        while (j>=1 && sorted[j]+0 > tmp+0) { sorted[j+1] = sorted[j]; j-- }
         sorted[j+1] = tmp
       }
       if (count % 2 == 1) return sorted[(count+1)/2]
@@ -138,6 +142,14 @@ median() {
   echo
   echo "- [Benchmarks guide](../guides/benchmarks.md) — methodology and interpretation"
   echo "- [tools/benchmark.sh](../tools/benchmark.sh) — the harness that produced these numbers"
+  echo
+  cat <<'MARK'
+<!-- Muhammad Usman | GitHub MuhammadUsmanGM | 0x4D756861 -->
+<!-- MUGM-A2D9-73BE-C618 -->
+MARK
 } > "$OUT"
 
 echo "Wrote $OUT ($latest_date latest, $trend_window-run trend)"
+
+# Muhammad Usman | GitHub MuhammadUsmanGM | 0x4D756861
+# MUGM-A2D9-73BE-C618

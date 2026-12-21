@@ -30,41 +30,16 @@ Default mode is ideal for most development tasks. It gives you full visibility i
 
 ## Plan Mode
 
-Plan mode prevents Claude from making any changes. It can only read code and propose a plan.
-
-### Activating plan mode
-
-Start a session in plan mode:
+Plan mode lets Claude explore a project and propose a change. Use the mode
+selector or start a session with the following flag.
 
 ```bash
-claude --plan
+claude --permission-mode plan
 ```
 
-Or switch to plan mode during a session by typing:
-
-```
-/plan
-```
-
-Switch back to normal mode with:
-
-```
-/execute
-```
-
-### What Claude can do in plan mode
-
-- Read and analyze files
-- Search the codebase
-- Propose changes (without applying them)
-- Outline implementation steps
-
-### What Claude cannot do in plan mode
-
-- Edit or create files
-- Run shell commands
-- Make Git commits
-- Execute any side effects
+Review the plan before switching modes. Exploration can include permitted
+shell commands. For a strictly text-only review, supply a sanitized artifact
+and disable built-in tools with `--tools ""`.
 
 ### When to use
 
@@ -86,9 +61,11 @@ claude --allowedTools "Edit,Write,Bash(npm test)"
 
 This allows Claude to edit files, write new files, and run `npm test` without asking, while still requiring permission for other commands.
 
-### Via CLAUDE.md
+### Via project settings
 
-Add an `allowedTools` section to your project's CLAUDE.md or settings:
+Store permission rules in `.claude/settings.json`. Instructions in `CLAUDE.md`
+describe a preference. They cannot grant or enforce tool access. Review test
+scripts before preapproving them. Use `--tools` to limit available built-ins.
 
 ```json
 {
@@ -117,42 +94,27 @@ Add an `allowedTools` section to your project's CLAUDE.md or settings:
 
 Allowlisting is ideal when you trust Claude with routine operations but want guardrails on potentially destructive actions. It removes friction for common tasks while keeping you in control.
 
-## Dangerously Skip Permissions
+## Bypass permissions
 
-This mode disables all permission checks. Claude can read, write, execute, and commit without any prompts.
-
-```bash
-claude --dangerously-skip-permissions
-```
-
-### Risks
-
-- Claude can run arbitrary shell commands without confirmation.
-- Files can be overwritten or deleted without prompting.
-- Git commits and pushes happen automatically.
-- No opportunity to review changes before they are applied.
-
-### When to use
-
-- **CI/CD pipelines**: Automated environments where no human is present to approve actions.
-- **Disposable environments**: Docker containers, VMs, or codespaces where damage is easily reversed.
-- **Trusted, repetitive scripts**: Batch operations you've already validated and want to run unattended.
-
-This mode is never recommended for interactive development on a codebase you care about. Always prefer allowlisted tools or default mode for regular work.
+Bypassing approvals can allow destructive edits and arbitrary commands.
+For unattended review, start with a redacted artifact and disabled built-in
+tools. For changes, use explicit tools in a disposable runner. Check the
+[official permissions guide](https://code.claude.com/docs/en/permissions)
+for managed restrictions.
 
 ## Choosing the Right Mode
 
 | Scenario | Recommended Mode |
 |----------|-----------------|
-| Day-to-day development | Default, or auto mode on Pro/Max/Team |
+| Day-to-day development | Default, or auto mode when available |
 | Exploring a new codebase | Plan mode |
 | Routine tasks you've done before | Allowlisted tools |
 | Planning a large refactor | Plan mode, then switch to default |
-| CI/CD automation | Dangerously skip permissions (in containers) |
+| CI/CD automation | Scoped tools in an isolated runner |
 | Pair programming with Claude | Default with selective allows |
 | Reviewing someone else's PR | Plan mode |
 
-Auto mode deserves its own treatment -- it replaces per-action prompts with a safety classifier plus sandboxing and changes several adjacent behaviors (inline `!` commands, subagent hand-backs, Monitor deadlines). See [Auto Mode](auto-mode.md) for the full picture.
+Auto mode deserves its own treatment -- it replaces per-action prompts with a classifier and changes several adjacent behaviors (inline `!` commands, subagent hand-backs, Monitor deadlines). See [Auto Mode](auto-mode.md) for the full picture.
 
 ## Combining Modes in a Session
 
@@ -169,7 +131,11 @@ This layered approach gives you maximum safety without sacrificing productivity.
 - [Getting Started](getting-started.md) -- Basic setup and CLI usage
 - [Workflow Patterns](workflow-patterns.md) -- Workflows that benefit from mode switching
 - [Tips and Tricks](tips-and-tricks.md) -- CLI flags and shortcuts
-- [CI and Automation](ci-and-automation.md) -- Using --dangerously-skip-permissions in pipelines and containers
+- [CI and Automation](ci-and-automation.md) -- Restricting tools in pipelines and containers
 - [Security Practices](security-practices.md) -- Secrets management and safe patterns
 - [Goal Mode](goal-mode.md) -- Long-running loops; permission interactions across turns
 - [Auto Mode](auto-mode.md) -- The classifier-driven mode; what it approves, what it escalates
+- [Sandboxing](sandboxing.md) — Verify filesystem limits using harmless markers
+
+<!-- Muhammad Usman | GitHub MuhammadUsmanGM | 0x4D756861 -->
+<!-- MUGM-A2D9-73BE-C618 -->

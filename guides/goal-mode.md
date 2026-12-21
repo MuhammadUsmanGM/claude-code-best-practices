@@ -17,7 +17,7 @@ An overlay panel shows live elapsed time, turns spent, and tokens consumed so yo
 /goal All tests in tests/api/ pass and `npm run lint` exits 0.
 ```
 
-That is the entire interface. Specificity is everything -- see "Writing good completion conditions" below.
+Use `/goal` to inspect progress and `/goal clear` to remove the current goal. See the [command reference](https://code.claude.com/docs/en/commands).
 
 ## When to use it
 
@@ -71,7 +71,7 @@ Rules of thumb:
 
 Goal mode amplifies whatever your per-turn cost already is. A session burning 5K tokens per turn for 4 turns becomes 5K × 12 turns when the loop runs longer than expected. Three levers:
 
-1. **Use Sonnet 4.6 unless you have a reason not to.** Opus 4.8 in a 30-turn loop adds up fast. See [Performance Tuning](performance-tuning.md) for model selection.
+1. **Set a budget.** Choose a model available on your provider and cap the work before starting.
 2. **Watch the overlay.** If turns and tokens are climbing without visible progress, interrupt. The loop will not get unstuck by itself.
 3. **Bound the goal.** `/goal` is not `/wishlist`. The first version of the condition should be the smallest goal you can ship; expand only if it converges quickly.
 
@@ -106,3 +106,7 @@ Three checkable clauses. Claude can run the linter, count lines, and grep for th
 - [Cost Management](cost-management.md) -- Budgeting and watching token spend
 - [Agent View](agent-view.md) -- Find and inspect long-running `/goal` sessions
 - [CI and Automation](ci-and-automation.md) -- Headless `-p` patterns for goal mode in pipelines
+- [Automated Review](automated-review.md) — Trace a contract regression with a read-only subagent
+
+<!-- Muhammad Usman | GitHub MuhammadUsmanGM | 0x4D756861 -->
+<!-- MUGM-A2D9-73BE-C618 -->

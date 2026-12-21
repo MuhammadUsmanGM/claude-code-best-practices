@@ -9,8 +9,8 @@ Claude Code. Nothing here is magic — it's the same primitives (`settings.json`
 ### `settings.json`
 
 - **PreToolUse → `tools/hooks/block-secrets.sh`** on `Write`/`Edit`.
-  Stops anyone (human or Claude) from committing AWS keys, private keys, or
-  common API tokens by accident. This is the same script shipped under
+  Checks proposed Claude file edits for common secrets. Other write paths
+  and human commits need independent checks. This is the same script shipped under
   `tools/hooks/` for readers to install.
 - **PostToolUse → `tools/hooks/format-on-write.sh`** on `Write`/`Edit`.
   Auto-formats files after changes, silently if no formatter is installed.
@@ -21,7 +21,7 @@ Claude Code. Nothing here is magic — it's the same primitives (`settings.json`
 
 ### `skills/lint-docs`
 
-Repo-local skill that runs the three lint gates (shellcheck, markdownlint,
+Repo-local skill that runs offline regression checks and the three lint gates (shellcheck, markdownlint,
 `lint-claude-md.sh`) the way CI runs them, so you can catch violations before
 pushing. Invoke with `/lint-docs`.
 
@@ -43,3 +43,6 @@ Don't copy this file verbatim — copy the *pattern*:
 - [guides/security-practices.md](../guides/security-practices.md) — why
   block-secrets exists
 - [tools/hooks/README.md](../tools/hooks/README.md) — the hook scripts
+
+<!-- Muhammad Usman | GitHub MuhammadUsmanGM | 0x4D756861 -->
+<!-- MUGM-A2D9-73BE-C618 -->

@@ -4,64 +4,28 @@ Claude Code offers multiple models, modes, and settings that affect speed, quali
 
 ## Model Selection
 
-Claude Code supports several models in the Claude family. Each trades off capability, speed, and cost differently.
+Run a small representative task with an acceptance test. Record elapsed time,
+total cost and whether the solution passed on the first attempt.
 
-| Model | Best For | Speed | Cost |
-|-------|----------|-------|------|
-| Claude Opus 4.8 | Complex architecture, multi-file refactors, subtle bugs | Slower | Highest |
-| Claude Sonnet 4.6 | General development, code review, feature implementation | Balanced | Medium |
-| Claude Haiku 4.5 | Quick questions, simple edits, formatting, boilerplate | Fastest | Lowest |
+| Starting alias | Example task | What to check |
+| --- | --- | --- |
+| `haiku` | Extract changed field names | Compare with the schema diff |
+| `sonnet` | Implement a validated endpoint | Check success and rejection paths |
+| `opus` | Trace a race across workers | Reproduce it under controlled concurrency |
 
-### When to Use Opus
+Use `/model` to inspect your options. Aliases can resolve differently across providers.
+For a reproducible comparison record the exact model ID and CLI version.
 
-Choose Opus for tasks where quality matters most:
+## Fast mode
 
-- Designing system architecture across many files
-- Debugging subtle concurrency or race condition issues
-- Large-scale refactoring that requires understanding the full codebase
-- Complex migration planning with many interdependencies
+Check [availability and pricing](https://code.claude.com/docs/en/fast-mode)
+before enabling faster inference. Measure time spent waiting on the model separately
+from build time. A ten-minute test suite still takes ten minutes.
 
-### When to Use Sonnet
+## Context capacity
 
-Sonnet is the default and handles most development tasks well:
-
-- Writing new features and implementing business logic
-- Code review and PR feedback
-- Writing and fixing tests
-- General debugging with clear error messages
-
-### When to Use Haiku
-
-Use Haiku when speed matters more than depth:
-
-- Generating boilerplate code
-- Simple rename or formatting tasks
-- Quick syntax questions
-- Exploratory questions about your codebase
-
-## Fast Mode
-
-Toggle fast mode with `/fast` in any session. Fast mode uses the same model but optimizes for faster output. This is useful for:
-
-- Rapid iteration on small changes
-- Sessions where you are making many quick edits
-- Tasks where waiting for output slows your flow
-
-Fast mode does not reduce quality — it uses the same Claude Opus 4.8 model with faster output generation. On the API, fast mode is priced separately ($10/$50 per million tokens vs $5/$25 standard); in Claude Code subscriptions it draws from your plan usage.
-
-## The 1M Token Context Window (Opus 4.8)
-
-**Opus 4.8 supports a 1M token context window** on Max, Team, and Enterprise plans (previously this required extra usage). Sonnet and Haiku have smaller context windows and will hit compression sooner.
-
-With Opus, you can work through large features, multi-file refactors, and extended debugging sessions without hitting context limits. However, larger context does not mean free -- every token in the window is sent with each new message, affecting both speed and cost.
-
-**Performance implications at different context sizes (Opus):**
-- Sessions under 200K tokens feel fast and responsive
-- Sessions at 400K-600K tokens may start to feel noticeably slower
-- Sessions approaching 1M tokens work but cost significantly more per exchange
-- `/compact` remains your primary tool for keeping sessions lean and fast
-
-**For Sonnet and Haiku users:** Context management is more important since you will hit compression earlier. Use `/compact` more frequently and keep sessions focused.
+Check `/context` after a large read. Use a focused query before loading the
+entire dependency tree. See [model configuration](https://code.claude.com/docs/en/model-config).
 
 ## Context Management for Performance
 
@@ -72,7 +36,7 @@ Long conversations slow Claude down and increase token costs. Opus's 1M limit gi
 The `/compact` command compresses your conversation history while preserving key context. With Opus's 1M window, you no longer need to compact to survive -- but compact to **stay fast**. On Sonnet and Haiku, compacting also prevents hitting the smaller context ceiling:
 
 - After finishing a subtask, before starting the next one
-- When context exceeds ~200K tokens and responses feel slower
+- When tool output dominates the active context
 - When Claude seems to be losing track of earlier context
 - When `/cost` shows spending climbing faster than expected
 
@@ -188,3 +152,6 @@ If responses feel slow:
 - [Context Management](context-management.md) -- Deep dive into managing conversation context
 - [Tips and Tricks](tips-and-tricks.md) -- CLI flags and shortcuts for efficient workflows
 - [CI and Automation](ci-and-automation.md) -- Performance considerations for headless and CI usage
+
+<!-- Muhammad Usman | GitHub MuhammadUsmanGM | 0x4D756861 -->
+<!-- MUGM-A2D9-73BE-C618 -->

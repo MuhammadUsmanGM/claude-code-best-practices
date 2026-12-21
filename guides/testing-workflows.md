@@ -153,27 +153,10 @@ claude "I refactored the auth module. Update the existing tests to match the new
 
 ## CI Integration
 
-Add test runs to your Claude Code workflow with hooks:
-
-```json
-{
-  "hooks": {
-    "PreToolUse": [
-      {
-        "matcher": "Bash",
-        "command": "if echo \"$CLAUDE_COMMAND\" | grep -q 'git commit'; then npm test; fi",
-        "description": "Run tests before committing"
-      }
-    ]
-  }
-}
-```
-
-Or use headless mode in CI pipelines:
-
-```bash
-cat failing-test-output.log | claude -p "Analyze this test failure and suggest a fix"
-```
+For feedback on a local edit, see the [related test hook](hooks.md).
+Run the test suite separately in CI. Check the runner exit status even when
+the assistant reports success. Send only a redacted excerpt to an optional
+review job using the [bounded review recipe](ci-and-automation.md).
 
 ## See Also
 
@@ -181,3 +164,7 @@ cat failing-test-output.log | claude -p "Analyze this test failure and suggest a
 - [Workflow Patterns](workflow-patterns.md) -- General development workflows
 - [CI and Automation](ci-and-automation.md) -- Running tests in CI with Claude
 - [Hooks](hooks.md) -- Automating test runs with hooks
+- [Legacy Debugging](legacy-debugging.md) — Investigate a production retry incident using a sanitized fixture
+
+<!-- Muhammad Usman | GitHub MuhammadUsmanGM | 0x4D756861 -->
+<!-- MUGM-A2D9-73BE-C618 -->
