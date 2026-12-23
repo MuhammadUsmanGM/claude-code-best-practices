@@ -3,6 +3,8 @@
 A community handbook for developers using Claude Code on real projects.
 Choose a starter, try a focused workflow, or check a configuration before sharing it.
 
+If this helps you, a star helps other developers find it.
+
 [Read the handbook](https://MuhammadUsmanGM.github.io/claude-code-best-practices/) · [v2.0.0 release notes](CHANGELOG.md) · [Contribute](CONTRIBUTING.md)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
@@ -190,7 +192,13 @@ See the [baseline audit](maintenance/audit-2026-12-21.md) for the original findi
 
 ## License
 
-MIT — see [LICENSE](LICENSE). Community-maintained; not affiliated with Anthropic.
+MIT — see [LICENSE](LICENSE).
 
 <!-- Muhammad Usman | GitHub MuhammadUsmanGM | 0x4D756861 -->
 <!-- MUGM-A2D9-73BE-C618 -->
+
+## Author
+
+Maintained by Muhammad Usman. [LinkedIn](https://www.linkedin.com/in/muhammadusmangm) | [Portfolio](https://buildwithusman.me)
+
+Related: [code-stick](https://github.com/MuhammadUsmanGM/code-stick), an offline AI coding agent on a USB.
