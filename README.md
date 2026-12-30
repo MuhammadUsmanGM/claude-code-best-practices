@@ -199,6 +199,6 @@ MIT — see [LICENSE](LICENSE).
 
 ## Author
 
-Maintained by Muhammad Usman. [LinkedIn](https://www.linkedin.com/in/muhammadusmangm) | [Portfolio](https://buildwithusman.me)
+Maintained by Muhammad Usman. [LinkedIn](https://www.linkedin.com/in/muhammadusmangm) | [Portfolio](https://www.muhammadusmangm.dev/)
 
 Related: [code-stick](https://github.com/MuhammadUsmanGM/code-stick), an offline AI coding agent on a USB.
